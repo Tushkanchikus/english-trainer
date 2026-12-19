@@ -1,0 +1,1985 @@
+<!DOCTYPE html>
+<html lang="ru">
+<head>
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width, initial-scale=1, viewport-fit=cover, interactive-widget=resizes-content">
+<title>Speak Up! Тренажёр английского</title>
+<meta name="theme-color" content="#0f0f1a">
+<meta name="apple-mobile-web-app-status-bar-style" content="black-translucent">
+<meta name="apple-mobile-web-app-title" content="Speak Up!">
+<meta name="description" content="Голосовой тренажёр разговорного английского: от A2 до C1">
+<link rel="apple-touch-icon" id="appleIcon">
+<link rel="icon" id="favIcon">
+<style>
+:root{
+  --bg:#0f0f1a; --bg2:#171728; --card:#1e1e33; --card2:#26263f; --line:#33335a;
+  --text:#f2f2fa; --muted:#9a9ac0; --accent:#8b5cf6; --accent2:#22d3ee; --lime:#a3e635;
+  --pink:#f472b6; --warn:#fbbf24; --err:#f87171; --ok:#4ade80;
+  --radius:18px; --tabh:64px;
+  --safe-b:env(safe-area-inset-bottom,0px); --safe-t:env(safe-area-inset-top,0px);
+}
+*{box-sizing:border-box;-webkit-tap-highlight-color:transparent}
+html,body{margin:0;height:100%;background:var(--bg);color:var(--text);
+  font-family:-apple-system,BlinkMacSystemFont,"Segoe UI",Roboto,"Helvetica Neue",Arial,sans-serif;font-size:16px;line-height:1.45}
+body{overscroll-behavior:none}
+button{font:inherit;color:inherit;border:0;background:none;cursor:pointer}
+input,textarea,select{font:inherit;color:var(--text)}
+#app{display:flex;flex-direction:column;height:100%;max-width:640px;margin:0 auto;position:relative}
+header.top{padding:calc(10px + var(--safe-t)) 16px 10px;display:flex;align-items:center;gap:10px;
+  background:linear-gradient(180deg,var(--bg) 70%,rgba(15,15,26,0));position:sticky;top:0;z-index:5}
+.logo{font-weight:800;font-size:20px;letter-spacing:-.3px}
+.logo b{background:linear-gradient(90deg,var(--accent),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.spacer{flex:1}
+.pill{font-size:12px;padding:4px 10px;border-radius:999px;background:var(--card);color:var(--muted);white-space:nowrap}
+.pill.lvl{background:linear-gradient(90deg,rgba(139,92,246,.25),rgba(34,211,238,.25));color:var(--text);font-weight:700}
+.pill.off{background:rgba(251,191,36,.15);color:var(--warn)}
+main{flex:1;overflow-y:auto;padding:0 16px calc(var(--tabh) + var(--safe-b) + 20px);-webkit-overflow-scrolling:touch}
+.view{display:none}.view.active{display:block}
+h2{font-size:22px;margin:8px 0 4px}
+h3{font-size:17px;margin:18px 0 8px}
+.sub{color:var(--muted);font-size:14px;margin:0 0 14px}
+.card{background:var(--card);border-radius:var(--radius);padding:16px;margin-bottom:12px;border:1px solid var(--line)}
+.scen{display:flex;gap:14px;align-items:flex-start}
+.scen .emo{font-size:34px;width:54px;height:54px;border-radius:16px;display:grid;place-items:center;flex:none}
+.scen .t{font-weight:700;font-size:17px}
+.scen .d{color:var(--muted);font-size:14px;margin:2px 0 10px}
+.lvlbtns{display:flex;gap:8px;flex-wrap:wrap}
+.btn{min-height:48px;padding:10px 16px;border-radius:14px;font-weight:700;display:inline-flex;align-items:center;justify-content:center;gap:8px;
+  background:var(--card2);border:1px solid var(--line);transition:transform .08s}
+.btn:active{transform:scale(.97)}
+.btn.primary{background:linear-gradient(135deg,var(--accent),#6d28d9);border-color:transparent}
+.btn.cyan{background:linear-gradient(135deg,#0891b2,var(--accent2));border-color:transparent;color:#03131a}
+.btn.lime{background:var(--lime);color:#1a2e05;border-color:transparent}
+.btn.danger{background:rgba(248,113,113,.15);color:var(--err);border-color:rgba(248,113,113,.4)}
+.btn.small{min-height:38px;padding:6px 12px;font-size:14px;border-radius:12px}
+.btn.block{width:100%}
+.btn .done{color:var(--lime);font-size:13px}
+.btn[disabled]{opacity:.45}
+.resume{display:flex;align-items:center;gap:12px;background:linear-gradient(135deg,rgba(139,92,246,.25),rgba(34,211,238,.15));border-color:rgba(139,92,246,.5)}
+/* chat */
+#chatView{display:none;position:fixed;inset:0;z-index:20;background:var(--bg);flex-direction:column;max-width:640px;margin:0 auto}
+#chatView.active{display:flex}
+.chathead{padding:calc(8px + var(--safe-t)) 10px 8px;display:flex;align-items:center;gap:8px;border-bottom:1px solid var(--line);background:var(--bg2)}
+.iconbtn{width:44px;height:44px;border-radius:12px;display:grid;place-items:center;font-size:20px;background:var(--card);flex:none}
+.chathead .ttl{font-weight:700;font-size:15px;line-height:1.2}
+.chathead .ttl small{display:block;color:var(--muted);font-weight:500;font-size:12px}
+.progressbar{height:4px;background:var(--card2);border-radius:4px;overflow:hidden;margin-top:4px}
+.progressbar i{display:block;height:100%;background:linear-gradient(90deg,var(--accent),var(--accent2));width:0;transition:width .4s}
+#msgs{flex:1;overflow-y:auto;padding:14px 12px 10px;display:flex;flex-direction:column;gap:10px;-webkit-overflow-scrolling:touch}
+.msg{max-width:88%;padding:11px 14px;border-radius:18px;font-size:16px;position:relative;animation:pop .22s ease}
+@keyframes pop{from{opacity:0;transform:translateY(6px)}to{opacity:1;transform:none}}
+.msg.bot{background:var(--card);border-bottom-left-radius:6px;align-self:flex-start}
+.msg.user{background:linear-gradient(135deg,#6d28d9,var(--accent));border-bottom-right-radius:6px;align-self:flex-end}
+.msg.sys{align-self:center;background:transparent;color:var(--muted);font-size:13px;text-align:center;padding:4px 8px}
+.msg .who{font-size:11px;color:var(--muted);font-weight:700;text-transform:uppercase;letter-spacing:.5px;margin-bottom:2px}
+.msg .act{display:flex;gap:6px;margin-top:6px}
+.msg .act button{font-size:13px;padding:4px 10px;border-radius:999px;background:rgba(255,255,255,.08);color:var(--muted)}
+.hl{border-bottom:2px dotted var(--accent2);color:#bdf4ff;cursor:pointer;border-radius:3px}
+.hl:active{background:rgba(34,211,238,.2)}
+.fb{align-self:flex-end;max-width:92%;background:var(--bg2);border:1px solid var(--line);border-radius:16px;padding:12px 14px;font-size:14px;animation:pop .25s ease}
+.fb .lab{font-size:11px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:var(--lime);margin-bottom:4px}
+.fb .native{font-size:16px;color:var(--text);margin-bottom:6px}
+.fb ul{margin:6px 0 0;padding-left:18px}
+.fb li{margin:3px 0}
+.fb li.e::marker{color:var(--err)} .fb li.s::marker{color:var(--warn)} .fb li.t::marker{color:var(--accent2)}
+.fb .good{color:var(--ok);font-weight:700}
+.fb .pts{float:right;font-weight:800;color:var(--accent2)}
+.typing{align-self:flex-start;background:var(--card);border-radius:18px;padding:12px 16px;display:flex;gap:5px}
+.typing i{width:7px;height:7px;border-radius:50%;background:var(--muted);animation:blink 1.2s infinite}
+.typing i:nth-child(2){animation-delay:.2s}.typing i:nth-child(3){animation-delay:.4s}
+@keyframes blink{0%,80%,100%{opacity:.25}40%{opacity:1}}
+#hintBox{display:none;padding:8px 12px 0;gap:8px;flex-direction:column}
+#hintBox.show{display:flex}
+.hint{display:flex;align-items:center;gap:8px;background:rgba(163,230,53,.1);border:1px solid rgba(163,230,53,.35);color:#e6ffc2;border-radius:14px;padding:10px 12px;font-size:15px;text-align:left;width:100%}
+.hint span{flex:1}
+.hint .say{font-size:16px;opacity:.8;padding:4px}
+.composer{padding:8px 10px calc(10px + var(--safe-b));background:var(--bg2);border-top:1px solid var(--line)}
+.inrow{display:flex;gap:8px;align-items:flex-end}
+#txt{flex:1;min-height:48px;max-height:130px;resize:none;border-radius:16px;background:var(--card);border:1px solid var(--line);padding:12px 14px;outline:none;line-height:1.35}
+#txt:focus{border-color:var(--accent)}
+.ctrls{display:flex;align-items:center;justify-content:space-between;gap:10px;margin-top:10px}
+.sidebtn{width:64px;min-height:56px;border-radius:16px;background:var(--card);display:flex;flex-direction:column;align-items:center;justify-content:center;font-size:20px;gap:2px}
+.sidebtn small{font-size:11px;color:var(--muted);font-weight:600}
+.sidebtn:active{transform:scale(.95)}
+.micwrap{position:relative;width:84px;height:84px;flex:none}
+#mic{position:relative;z-index:2;width:84px;height:84px;border-radius:50%;font-size:34px;display:grid;place-items:center;
+  background:linear-gradient(135deg,var(--accent),var(--pink));box-shadow:0 8px 28px rgba(139,92,246,.45);touch-action:none;user-select:none;-webkit-user-select:none}
+#mic.kbd{background:linear-gradient(135deg,#334155,#475569);box-shadow:none}
+.ring{position:absolute;inset:0;border-radius:50%;background:rgba(244,114,182,.45);z-index:1;opacity:0}
+.rec .ring{animation:pulse 1.4s ease-out infinite}
+.rec .ring.r2{animation-delay:.45s}.rec .ring.r3{animation-delay:.9s}
+.rec #mic{background:linear-gradient(135deg,#ef4444,var(--pink))}
+@keyframes pulse{0%{transform:scale(1);opacity:.7}100%{transform:scale(1.9);opacity:0}}
+#recLabel{text-align:center;font-size:12px;color:var(--muted);min-height:16px;margin-top:6px}
+.rec ~ #recLabel, #recLabel.on{color:var(--pink);font-weight:700}
+#send{width:56px;height:56px;border-radius:16px;background:var(--lime);color:#1a2e05;font-size:22px;flex:none}
+#send[disabled]{opacity:.35}
+/* summary */
+.summary{text-align:center}
+.summary .big{font-size:46px;font-weight:900;background:linear-gradient(90deg,var(--lime),var(--accent2));-webkit-background-clip:text;background-clip:text;color:transparent}
+.grid2{display:grid;grid-template-columns:1fr 1fr;gap:10px}
+.stat{background:var(--card2);border-radius:14px;padding:12px;text-align:center}
+.stat b{display:block;font-size:24px}
+.stat span{font-size:12px;color:var(--muted)}
+/* bottom tabs */
+nav.tabs{position:fixed;left:0;right:0;bottom:0;z-index:10;display:flex;justify-content:center;background:rgba(23,23,40,.96);backdrop-filter:blur(12px);-webkit-backdrop-filter:blur(12px);border-top:1px solid var(--line);padding-bottom:var(--safe-b)}
+nav.tabs .in{display:flex;width:100%;max-width:640px}
+nav.tabs button{flex:1;height:var(--tabh);display:flex;flex-direction:column;align-items:center;justify-content:center;gap:2px;font-size:22px;color:var(--muted)}
+nav.tabs button small{font-size:11px;font-weight:700}
+nav.tabs button.active{color:var(--text)}
+nav.tabs button.active small{color:var(--accent2)}
+/* dictionary */
+.seg{display:flex;background:var(--card);border-radius:14px;padding:4px;gap:4px;margin-bottom:12px}
+.seg button{flex:1;min-height:42px;border-radius:11px;font-weight:700;color:var(--muted);font-size:14px}
+.seg button.active{background:var(--card2);color:var(--text)}
+.search{width:100%;min-height:48px;border-radius:14px;background:var(--card);border:1px solid var(--line);padding:10px 14px;margin-bottom:12px;outline:none}
+.word{display:flex;align-items:center;gap:10px;padding:12px 14px;background:var(--card);border:1px solid var(--line);border-radius:14px;margin-bottom:8px}
+.word .w{flex:1;min-width:0}
+.word .en{font-weight:700}
+.word .ru{color:var(--muted);font-size:14px}
+.word .ex{color:#c7c7e6;font-size:13px;font-style:italic;margin-top:2px}
+.word.learned{opacity:.6}
+.word .ib{width:40px;height:40px;border-radius:12px;background:var(--card2);display:grid;place-items:center;font-size:17px;flex:none}
+.cat{font-size:12px;font-weight:800;letter-spacing:.6px;text-transform:uppercase;color:var(--accent2);margin:16px 0 8px}
+.flash{min-height:200px;display:flex;flex-direction:column;align-items:center;justify-content:center;text-align:center;cursor:pointer;
+  background:linear-gradient(135deg,rgba(139,92,246,.2),rgba(34,211,238,.12));border-color:rgba(139,92,246,.45)}
+.flash .f1{font-size:24px;font-weight:800}
+.flash .f2{font-size:18px;color:var(--lime);margin-top:10px}
+.flash .f3{font-size:14px;color:var(--muted);margin-top:6px;font-style:italic}
+.empty{text-align:center;color:var(--muted);padding:30px 10px}
+/* progress */
+.lvlcard{background:linear-gradient(135deg,rgba(139,92,246,.3),rgba(34,211,238,.18));border-color:rgba(139,92,246,.5)}
+.lvlrow{display:flex;justify-content:space-between;align-items:baseline}
+.lvlrow b{font-size:30px}
+.xpbar{height:12px;background:rgba(0,0,0,.3);border-radius:8px;overflow:hidden;margin:10px 0 6px}
+.xpbar i{display:block;height:100%;background:linear-gradient(90deg,var(--lime),var(--accent2));border-radius:8px;transition:width .6s}
+.ladder{display:flex;justify-content:space-between;font-size:11px;color:var(--muted);font-weight:700}
+.ladder .on{color:var(--lime)}
+.srow{display:flex;align-items:center;gap:10px;padding:10px 0;border-bottom:1px solid var(--line)}
+.srow:last-child{border:0}
+.srow .n{flex:1}
+.chip{font-size:12px;padding:3px 9px;border-radius:999px;background:var(--card2);color:var(--muted);font-weight:700}
+.chip.ok{background:rgba(163,230,53,.15);color:var(--lime)}
+/* settings */
+.field{margin-bottom:16px}
+.field label{display:block;font-weight:700;margin-bottom:6px;font-size:15px}
+.field .help{font-size:13px;color:var(--muted);margin-top:6px}
+.field select,.field input[type=text],.field input[type=password]{width:100%;min-height:50px;border-radius:14px;background:var(--card2);border:1px solid var(--line);padding:10px 14px;outline:none;-webkit-appearance:none;appearance:none}
+.rates{display:grid;grid-template-columns:repeat(4,1fr);gap:6px}
+.rates button{min-height:48px;border-radius:12px;background:var(--card2);border:1px solid var(--line);font-weight:700;font-size:14px;line-height:1.1}
+.rates button small{display:block;font-size:10px;color:var(--muted);font-weight:600}
+.rates button.active{background:var(--accent);border-color:var(--accent)}
+.rates button.active small{color:#e9ddff}
+.toggle{display:flex;align-items:center;gap:12px;padding:12px 0;border-bottom:1px solid var(--line)}
+.toggle:last-child{border-bottom:0}
+.toggle .tx{flex:1}
+.toggle .tx small{display:block;color:var(--muted);font-size:13px}
+.sw{position:relative;width:52px;height:30px;flex:none}
+.sw input{opacity:0;width:0;height:0}
+.sw span{position:absolute;inset:0;background:var(--card2);border:1px solid var(--line);border-radius:30px;transition:.2s}
+.sw span:before{content:"";position:absolute;width:22px;height:22px;left:3px;top:3px;background:#fff;border-radius:50%;transition:.2s}
+.sw input:checked+span{background:var(--accent)}
+.sw input:checked+span:before{transform:translateX(22px)}
+.row{display:flex;gap:8px;flex-wrap:wrap}
+/* sheet */
+#sheetBg{position:fixed;inset:0;background:rgba(0,0,0,.55);z-index:40;display:none}
+#sheetBg.show{display:block}
+#sheet{position:fixed;left:0;right:0;bottom:0;z-index:41;max-width:640px;margin:0 auto;background:var(--bg2);border-radius:24px 24px 0 0;border:1px solid var(--line);
+  padding:10px 18px calc(20px + var(--safe-b));transform:translateY(105%);transition:transform .25s ease}
+#sheet.show{transform:none}
+#sheet .grab{width:44px;height:5px;border-radius:5px;background:var(--line);margin:0 auto 14px}
+#sheet .en{font-size:24px;font-weight:800}
+#sheet .ru{font-size:18px;color:var(--lime);margin:4px 0 8px}
+#sheet .ex{color:#c7c7e6;font-style:italic;margin-bottom:16px}
+#sheet .cat{margin:0 0 4px}
+/* toast */
+#toast{position:fixed;left:50%;bottom:calc(var(--tabh) + var(--safe-b) + 16px);transform:translateX(-50%) translateY(20px);z-index:60;max-width:92%;
+  background:#2a2a48;border:1px solid var(--line);color:var(--text);padding:12px 16px;border-radius:14px;font-size:14px;opacity:0;pointer-events:none;transition:.25s;box-shadow:0 10px 30px rgba(0,0,0,.4)}
+#toast.show{opacity:1;transform:translateX(-50%)}
+.chat-open #toast{bottom:calc(190px + var(--safe-b))}
+.note{font-size:13px;color:var(--muted);background:var(--bg2);border-radius:12px;padding:10px 12px;border:1px dashed var(--line)}
+a{color:var(--accent2)}
+.aiTopic{width:100%;min-height:50px;border-radius:14px;background:var(--card2);border:1px solid var(--line);padding:10px 14px;outline:none;margin:8px 0}
+</style>
+</head>
+<body>
+<div id="app">
+  <header class="top">
+    <div class="logo">Speak <b>Up!</b></div>
+    <div class="spacer"></div>
+    <span class="pill off" id="offPill" hidden>офлайн</span>
+    <span class="pill" id="streakPill">🔥 0</span>
+    <span class="pill lvl" id="lvlPill">A2</span>
+  </header>
+
+  <main id="main">
+    <!-- SCENARIOS -->
+    <section class="view active" id="v-home">
+      <h2>Привет! Поговорим? 👋</h2>
+      <p class="sub">Выбери сценарий и уровень. Отвечай голосом или текстом — после каждого ответа покажу, как сказал бы носитель.</p>
+      <div id="resumeBox"></div>
+      <div id="scenList"></div>
+      <h3>🤖 Свободный диалог с ИИ</h3>
+      <div class="card" id="aiCard"></div>
+    </section>
+
+    <!-- DICTIONARY -->
+    <section class="view" id="v-dict">
+      <h2>Словарь</h2>
+      <p class="sub">Идиомы, фразовые глаголы и разговорные связки. Нажимай 🔊, чтобы послушать.</p>
+      <div class="seg" id="dictSeg">
+        <button data-m="mine" class="active">Мой словарь</button>
+        <button data-m="all">Справочник</button>
+        <button data-m="cards">Карточки</button>
+      </div>
+      <div id="dictBody"></div>
+    </section>
+
+    <!-- PROGRESS -->
+    <section class="view" id="v-prog">
+      <h2>Прогресс</h2>
+      <p class="sub">Опыт копится за каждый ответ. Длинные ответы и живые связки дают бонус.</p>
+      <div id="progBody"></div>
+    </section>
+
+    <!-- SETTINGS -->
+    <section class="view" id="v-set">
+      <h2>Настройки</h2>
+      <p class="sub">Всё сохраняется на этом устройстве.</p>
+      <div id="setBody"></div>
+    </section>
+  </main>
+
+  <nav class="tabs"><div class="in">
+    <button data-v="home" class="active">💬<small>Диалоги</small></button>
+    <button data-v="dict">📖<small>Словарь</small></button>
+    <button data-v="prog">📈<small>Прогресс</small></button>
+    <button data-v="set">⚙️<small>Настройки</small></button>
+  </div></nav>
+</div>
+
+<!-- CHAT -->
+<div id="chatView">
+  <div class="chathead">
+    <button class="iconbtn" id="backBtn" aria-label="Назад">←</button>
+    <div style="flex:1;min-width:0">
+      <div class="ttl" id="chatTitle">—<small id="chatSub"></small></div>
+      <div class="progressbar"><i id="chatProg"></i></div>
+    </div>
+    <button class="iconbtn" id="muteBtn" aria-label="Озвучка">🔊</button>
+  </div>
+  <div id="msgs"></div>
+  <div id="hintBox"></div>
+  <div class="composer" id="composer">
+    <div class="inrow">
+      <textarea id="txt" rows="1" placeholder="Скажи или напиши ответ по-английски…" autocomplete="off" autocapitalize="sentences" spellcheck="true" lang="en"></textarea>
+      <button id="send" aria-label="Отправить" disabled>➤</button>
+    </div>
+    <div class="ctrls">
+      <button class="sidebtn" id="hintBtn">💡<small>Подсказка</small></button>
+      <div>
+        <div class="micwrap" id="micwrap">
+          <span class="ring"></span><span class="ring r2"></span><span class="ring r3"></span>
+          <button id="mic" aria-label="Микрофон">🎤</button>
+        </div>
+      </div>
+      <button class="sidebtn" id="repeatBtn">🔁<small>Повтор</small></button>
+    </div>
+    <div id="recLabel">Нажми или удерживай микрофон</div>
+  </div>
+</div>
+
+<div id="sheetBg"></div>
+<div id="sheet"><div class="grab"></div><div id="sheetBody"></div></div>
+<div id="toast"></div>
+<script>
+/* =========================================================
+   DATA: SCENARIOS
+   Step: b = bot line, h = hints, r = [regex, reaction] (reaction may use {1} for captured group),
+         d = default reaction, y = persona answer to "and you?"
+   ========================================================= */
+const SHOWS = "arcane|the simpsons|simpsons|stranger things|friends|rick and morty|the office|bojack horseman|bojack|avatar|spongebob|wednesday|the witcher|breaking bad|game of thrones|house of the dragon|naruto|one piece|attack on titan|gravity falls|adventure time|the last of us|squid game|sherlock|peaky blinders|futurama|family guy|bluey|invincible|the bear|severance|south park|steven universe|the boys|dark|money heist|the mandalorian|loki|euphoria|black mirror|demon slayer|jujutsu kaisen|death note|spy x family|cyberpunk edgerunners|love death and robots|hilda|the owl house|amphibia|over the garden wall|primal|blue eye samurai|fallout|shogun|ted lasso|the crown|modern family|brooklyn nine-nine|how i met your mother|big bang theory|the big bang theory|sex education|heartstopper|one punch man";
+const SHOW_RE = new RegExp("\\b(" + SHOWS + ")\\b", "i");
+
+const SCENARIOS = [
+{
+  id:"coffee", emo:"☕", color:"rgba(251,191,36,.18)", title:"Кофейня и small talk",
+  desc:"Закажи напиток, поболтай с бариста о погоде и планах.", persona:"Mia", role:"бариста",
+  you:"Me? I'm good, thanks for asking! It's been a crazy busy morning, though.",
+  levels:{
+    easy:{
+      intro:"Ты заходишь в кофейню «Bean There». Бариста Mia улыбается тебе.",
+      steps:[
+        {b:"Hi there! Welcome to Bean There. What can I get for you today?",
+         h:["Can I get a latte, please?","I'd like a cappuccino, please.","Hmm, what do you recommend?"],
+         r:[[/recommend|suggest|best|popular|advice/i,"Honestly, our caramel latte is super popular right now. Let's make you one!"],
+            [/(flat white|latte|cappuccino|espresso|americano|mocha|macchiato|cold brew|raf)/i,"One {1}, great choice!"],
+            [/(matcha|chai|tea)/i,"Ooh, {1}! Nice choice."],
+            [/hot chocolate|cocoa/i,"Hot chocolate? Perfect for this weather!"],
+            [/coffee/i,"Coffee, sure thing!"]],
+         d:"Sure thing!"},
+        {b:"What size would you like: small, medium, or large?",
+         h:["Medium, please.","A large one, please. I need a lot of energy today!","Small is fine, thanks."],
+         r:[[/large|big|huge/i,"A large! Busy day ahead, huh?"],[/small|little/i,"Small and sweet."],[/medium|regular|middle|normal/i,"Medium, the golden middle."]],
+         d:"Okay, got it."},
+        {b:"Would you like regular milk, or maybe oat or almond milk?",
+         h:["Oat milk, please.","Regular milk is fine.","No milk, thanks. I like it black."],
+         r:[[/no milk|without|black|none/i,"No milk? Respect!"],[/(oat|almond|soy|coconut|lactose)/i,"{1} milk, nice. It's really popular these days."],[/regular|normal|usual|cow|whole/i,"Classic!"]],
+         d:"No problem."},
+        {b:"So, how's your day going so far?",
+         h:["Pretty good, thanks! How about you?","Not bad. I'm a bit tired, to be honest.","It's going great. I just finished my classes."],
+         r:[[/tired|sleepy|exhausted|didn't sleep/i,"Oh no! Well, this coffee will help, I promise."],
+            [/bad|terrible|awful|not good|sad|stress/i,"Aw, sorry to hear that. I hope it gets better!"],
+            [/good|great|fine|well|ok|okay|not bad|amazing|awesome/i,"Glad to hear that!"]],
+         d:"I see!", y:"I'm good, thanks for asking! It's been really busy this morning, but I love it."},
+        {b:"Are you studying or working around here?",
+         h:["I'm a student. My university is near here.","I work in an office down the street.","Actually, I'm just visiting."],
+         r:[[/student|study|studying|university|college|school|course/i,"A student, nice! Good luck with your studies."],
+            [/visit|travel|tourist|trip|holiday|vacation/i,"Welcome! You should check out the park nearby, it's lovely."],
+            [/work|job|office|company/i,"Oh, so we're neighbors! I'll see you more often then."]],
+         d:"Oh, interesting!", y:"Me? I'm studying design part-time. Coffee pays the bills!"},
+        {b:"Do you want anything to eat with that? Our blueberry muffins are fresh out of the oven.",
+         h:["Yes, one muffin, please!","No, thanks. Just the coffee.","Sounds good! How much is it?"],
+         r:[[/how much|price|cost/i,"It's three fifty. You won't regret it!"],
+            [/no\b|nothing|just|not hungry/i,"No worries!"],
+            [/yes|sure|muffin|ok|okay|yeah|why not|sounds good/i,"Good call. You won't regret it!"]],
+         d:"Alright!"},
+        {b:"Okay, that'll be seven fifty in total. Cash or card?",
+         h:["Card, please.","Can I pay with my phone?","Here you go. Keep the change!"],
+         r:[[/phone|apple|google|watch/i,"Sure, just tap it here."],[/change|cash/i,"Thank you so much, that's really kind!"],[/card/i,"Tap whenever you're ready."]],
+         d:"Perfect."}
+      ],
+      end:"Here's your order. Have an awesome day, and see you next time!"
+    },
+    hard:{
+      intro:"Субботнее утро. Бариста Mia очень разговорчива и любит неожиданные вопросы.",
+      steps:[
+        {b:"Hey! You look like you could use a caffeine boost. What are you in the mood for?",
+         h:["I could really go for a flat white, actually.","To be honest, I'm torn between a latte and a cold brew. What would you go for?","Surprise me! Something that'll wake me up."],
+         r:[[/surprise|you choose|up to you|whatever/i,"Ooh, I love a challenge. Leave it to me!"],
+            [/torn|between|what would you|recommend/i,"Tough call! I'd go for the cold brew, it's way smoother than people think."],
+            [/(flat white|latte|cappuccino|espresso|americano|mocha|cold brew|matcha|chai)/i,"A {1}, solid choice."]],
+         d:"Coming right up."},
+        {b:"Good call. Do you want me to make it extra strong? We've got a new single-origin bean from Ethiopia that's pretty bold.",
+         h:["Sure, why not? I'm up for trying something new.","I'd rather stick with the regular blend, if that's okay.","What does it taste like? I'm not a fan of anything too bitter."],
+         r:[[/taste|like what|bitter|flavou?r/i,"It's fruity, a bit like berries, and not too bitter at all, I promise."],
+            [/rather|regular|usual|stick|no thanks/i,"Totally fair. The classics are classics for a reason."],
+            [/sure|why not|yes|yeah|up for|let's|go for it|try/i,"Love that attitude! You're in for a treat."]],
+         d:"Fair enough."},
+        {b:"So, pulling an all-nighter or just a rough morning?",
+         h:["A bit of both, to be honest. I've been swamped with deadlines.","Nah, I actually slept well. I just love the smell of this place.","I stayed up way too late binge-watching a show."],
+         r:[[/binge|show|series|netflix|episode/i,"Ha, been there! 'Just one more episode' is the biggest lie we tell ourselves."],
+            [/deadline|swamped|work|exam|study|project/i,"I hear you. Deadlines are the worst. Hang in there!"],
+            [/slept|fine|well|good|love|smell/i,"Aww, that's the best compliment we could get!"]],
+         d:"I totally get it.", y:"Honestly? A rough morning. Our espresso machine broke down at six a.m. and I had to fix it myself!"},
+        {b:"I hear you. Weather's been crazy lately. Are you more of a summer or winter person?",
+         h:["Definitely winter. There's nothing better than a hot drink when it's freezing outside.","I'm a summer person through and through. I can't stand the cold.","It depends. I like autumn the most, actually."],
+         r:[[/autumn|fall|spring|depends|neither/i,"Autumn people unite! Pumpkin spice season is my favorite."],
+            [/winter|snow|cold|cozy|cosy/i,"A winter person! You must love our hot chocolate then."],
+            [/summer|sun|beach|warm|hot/i,"Same here! Iced coffee on a sunny terrace, that's the dream."]],
+         d:"Interesting take!", y:"Me? Summer all the way. I'm counting the days till iced coffee season."},
+        {b:"Quick question: we're thinking about adding a few new drinks to the menu. If you could invent one, what would it be?",
+         h:["Something like a lavender honey latte. It sounds weird, but I bet it'd be a hit.","Maybe a spicy chai with a hint of orange.","I'd go for an iced coffee with salted caramel foam."],
+         r:[[/weird|crazy|strange/i,"Weird is good! The best drinks always sound weird at first."],
+            [/caramel|chocolate|vanilla|honey|lavender|orange|cinnamon|spicy|mint/i,"Oh, that sounds amazing. I can almost taste it!"]],
+         d:"Ha, that's creative! I'm writing that down."},
+        {b:"Oh, I'm stealing that idea! Anyway, it's on the house if you leave us a review online. Deal?",
+         h:["Deal! That's really nice of you.","Thanks, but I'm happy to pay. I'll leave a review anyway.","Wait, seriously? You've just made my day!"],
+         r:[[/pay|insist|no thanks/i,"That's so sweet of you. Okay, but the review still counts!"],
+            [/deal|sure|yes|thanks|thank you|made my day|seriously|awesome|nice/i,"Yay! Glad I could make your day a little better."]],
+         d:"Great!"},
+        {b:"Here you go. By the way, we're hosting an open mic night on Friday. Any chance you'll drop by?",
+         h:["I might drop by if I'm free. What time does it start?","Sounds fun, but I've got plans on Friday, unfortunately.","Count me in! Can I bring a friend?"],
+         r:[[/what time|when|start/i,"It starts at seven. Come early to grab a good seat!"],
+            [/friend|bring/i,"Of course! The more, the merrier."],
+            [/plans|busy|can't|cannot|unfortunately|no\b/i,"No worries, we do it every month. Maybe next time!"],
+            [/count me in|yes|sure|definitely|absolutely|i'll come|i will come|might|maybe/i,"Awesome, I'll save you a spot!"]],
+         d:"Cool, think about it!"}
+      ],
+      end:"Awesome. Enjoy your drink, and don't let those deadlines get you down!"
+    }
+  }
+},
+{
+  id:"shows", emo:"🍿", color:"rgba(244,114,182,.18)", title:"Мультфильмы и сериалы",
+  desc:"Обсуди любимые шоу, персонажей и посоветуй, что посмотреть.", persona:"Sam", role:"друг",
+  you:"Me? I'm obsessed with animated shows lately. I've watched Arcane three times!",
+  levels:{
+    easy:{
+      intro:"Вечер пятницы. Твой друг Sam не знает, что посмотреть.",
+      steps:[
+        {b:"Hey! I finally have a free evening. What should I watch? Do you like cartoons or TV series more?",
+         h:["I like both, but series are my favorite.","I love cartoons, especially anime.","I prefer series. They have more interesting stories."],
+         r:[[/both/i,"Both? Great, then you're the perfect person to ask!"],[/anime/i,"Anime! Nice, there are so many good ones."],
+            [/cartoon|animat/i,"Cartoons! Me too, honestly."],[/series|show|tv/i,"Series, nice! A good story is everything."]],
+         d:"Cool!", y:"I love animated shows the most, to be honest."},
+        {b:"Nice! What's your favorite show right now?",
+         h:["My favorite show is Arcane. The animation is amazing.","I really like The Simpsons. It's very funny.","Right now I'm watching Stranger Things."],
+         r:[[SHOW_RE,"Oh, {1}! I've heard so many good things about it."]],
+         d:"Oh, I don't know that one! I'll add it to my list.", y:"Right now it's Arcane. I can't stop thinking about it!"},
+        {b:"What is it about? Tell me a little, but no spoilers, please!",
+         h:["It's about two sisters in a big city.","It's about kids who find a strange world.","I don't want to spoil it, but it's about a family and their crazy adventures."],
+         r:[[/spoil/i,"Haha, thanks for keeping it spoiler-free!"],[/friend|family|sister|brother|kid/i,"Stories about family and friends always get me."]],
+         d:"Sounds really interesting!"},
+        {b:"Who is your favorite character, and why?",
+         h:["My favorite character is Jinx because she is complicated.","I like the main character. He is brave and funny.","I love the villain, actually. He has a sad story."],
+         r:[[/villain|bad guy|antagonist|evil/i,"Villains are often the most interesting, right?"],
+            [/funny|joke|laugh/i,"A funny character always makes a show better."],
+            [/because|since/i,"That's a great reason. I totally get it."]],
+         d:"Good choice! A great character can make the whole show.", y:"Mine is the quiet side character who secretly saves everyone. Classic!"},
+        {b:"Do you usually watch one episode at a time, or do you binge-watch the whole season?",
+         h:["I usually binge-watch. I can't stop!","I watch one episode every evening.","It depends on the show, actually."],
+         r:[[/depend/i,"Fair enough."],[/binge|all|whole|can't stop|cannot stop|marathon/i,"Same here! One more episode... and suddenly it's 3 a.m."],
+            [/one|every|evening|day|slowly/i,"Wow, that's real self-control!"]],
+         d:"Makes sense!", y:"I binge-watch, of course. Zero self-control!"},
+        {b:"Do you watch in English or with Russian subtitles?",
+         h:["I try to watch in English with English subtitles.","Usually with Russian subtitles, but I want to change that.","Sometimes in English. It helps me learn new words."],
+         r:[[/russian/i,"That's okay! Try English subtitles next time. It really helps."],
+            [/english|original/i,"That's a great way to learn! Your listening will get so much better."]],
+         d:"Nice!"},
+        {b:"Okay, last question: what should I watch tonight? Give me one recommendation!",
+         h:["You should watch Arcane. You won't regret it!","I recommend Gravity Falls. It's funny and a little mysterious.","Try The Office if you want something light and funny."],
+         r:[[SHOW_RE,"{1}? Okay, I'm convinced!"]],
+         d:"Okay, I'll give it a try!"}
+      ],
+      end:"Perfect, that's my plan for tonight. Thanks! Let's talk about it next week."
+    },
+    hard:{
+      intro:"Sam любит спорить о сериалах и задаёт провокационные вопросы.",
+      steps:[
+        {b:"Okay, I need your take on something. Do you think animated shows can be just as deep as live-action ones?",
+         h:["Absolutely. Shows like Arcane prove that animation isn't just for kids.","I mean, it depends, but some cartoons handle serious topics better than movies do.","To be honest, I used to think cartoons were childish, but I've changed my mind."],
+         r:[[/depend|sometimes|some/i,"Fair point. It really comes down to the writing."],
+            [/not|never|childish|kids/i,"Interesting! A lot of people think that, but I'd push back a little."],
+            [/yes|absolutely|definitely|of course|sure|agree|deep/i,"Exactly! People who say animation is just for kids haven't seen the good stuff."]],
+         d:"Interesting take.", y:"I'm convinced they can be even deeper. Animation lets creators do things live-action can't."},
+        {b:"What's a show you'd recommend to someone who claims they 'don't like cartoons'?",
+         h:["I'd go with BoJack Horseman. It's surprisingly dark and honest.","Arcane, hands down. The visuals alone would win them over.","Maybe Avatar: The Last Airbender. It's got amazing character development."],
+         r:[[SHOW_RE,"{1}? Oh, that's a bold pick. I like it."]],
+         d:"Never heard of it, but now I'm curious."},
+        {b:"What makes it stand out, in your opinion? Is it the writing, the characters, the art style?",
+         h:["It's the writing, for sure. Every character feels real and flawed.","The art style is what hooked me, but the story kept me watching.","Honestly, it's how it deals with tough topics without being preachy."],
+         r:[[/writ|story|plot|script/i,"Yeah, great writing makes everything else fall into place."],
+            [/art|visual|animation|style|look/i,"Totally, some frames look like paintings."],
+            [/character/i,"Characters are everything. If I don't care about them, I'm out."]],
+         d:"That makes a lot of sense."},
+        {b:"Be honest: have you ever stuck with a show even though it went downhill?",
+         h:["Oh, definitely. I watched Game of Thrones till the very end, even though the last season let me down.","Yeah, I tend to hang on out of loyalty to the characters.","Not really. If a show loses me, I just drop it."],
+         r:[[/not really|no\b|never|drop|quit|stop/i,"Wow, ruthless! Honestly, I respect that."],
+            [/yes|yeah|definitely|of course|guilty|loyal|hang on/i,"Same here. Sunk cost fallacy, but for TV!"]],
+         d:"Ha, I feel you.", y:"Guilty! I finished a show I hated just to see how it ended. Worst decision ever."},
+        {b:"Hot take time: are streaming platforms ruining TV by cancelling shows too early?",
+         h:["I think so. They cancel great shows before they can find their audience.","Kind of. On the other hand, they give a chance to a lot of creators who'd never get on regular TV.","Not exactly ruining, but binge releases make it harder to keep the hype going."],
+         r:[[/on the other hand|but|however|kind of|sort of|partly/i,"That's a balanced take. I hadn't thought about it that way."],
+            [/no\b|not really|disagree|don't think/i,"Okay, that's a hot take too! I'd love to hear more sometime."],
+            [/yes|agree|definitely|totally|ruin/i,"Right? It's heartbreaking when a show ends on a cliffhanger forever."]],
+         d:"Interesting point."},
+        {b:"If you could bring one fictional character to life for a day, who would it be, and what would you do?",
+         h:["I'd pick Iroh from Avatar. We'd just drink tea and he'd give me life advice.","Probably Jinx, but only if she promised not to blow anything up!","Rick from Rick and Morty. We'd go on a crazy adventure, but I'd make sure to get home in one piece."],
+         r:[[/tea|advice|talk|chat/i,"Wholesome! That sounds like the perfect day."],[/adventure|travel|explore|fight/i,"That sounds epic, and a little dangerous!"]],
+         d:"Ha, that would be a day to remember!", y:"I'd hang out with Iroh. Tea and wisdom, what more could you want?"},
+        {b:"Alright, you've convinced me. Which show should I dive into this weekend, and what's the one thing I should look out for?",
+         h:["Dive into Arcane, and look out for the small details in the background. They tell a whole story.","Go for The Bear. Watch how they use silence. It's incredibly tense.","Start Severance, and pay attention to the colors. They mean a lot more than you'd think."],
+         r:[[SHOW_RE,"{1} it is! I'll keep an eye out for that."]],
+         d:"Okay, adding it to my list right now."}
+      ],
+      end:"Deal. I'll binge it this weekend and we'll compare notes. Thanks for the solid recs!"
+    }
+  }
+},
+{
+  id:"interview", emo:"🎮", color:"rgba(34,211,238,.18)", title:"Собеседование в IT / геймдев",
+  desc:"Расскажи о себе, проектах и навыках на интервью в игровой студии.", persona:"Alex", role:"лид-разработчик",
+  you:"Me? I've been at Pixel Forge for six years. I started as a junior, just like you might.",
+  levels:{
+    easy:{
+      intro:"Ты пришёл на собеседование на позицию junior-разработчика в студию Pixel Forge.",
+      steps:[
+        {b:"Hello, and thanks for coming in! I'm Alex, the lead developer here at Pixel Forge. Could you introduce yourself?",
+         h:["Hi, nice to meet you! My name is Karina, and I'm a student.","Thank you for inviting me. I'm a junior developer and I love games.","Hello! I'm studying computer science, and I want to work in game development."],
+         r:[[/student|study|university|college/i,"Nice to meet you! A student, great. We love fresh ideas."],
+            [/developer|programmer|engineer|work/i,"Nice to meet you! Good to have some experience already."]],
+         d:"Nice to meet you!"},
+        {b:"Great. Why do you want to work in game development?",
+         h:["Because I love games and I want to create my own.","I like programming and art, and games combine both.","Games make people happy. I want to be part of that."],
+         r:[[/happy|joy|fun|emotion/i,"I love that answer. That's why most of us are here."],[/create|make|build|own/i,"Creating your own worlds is the best feeling, right?"]],
+         d:"That's a good reason."},
+        {b:"What programming languages or tools do you know?",
+         h:["I know C# and I use Unity.","I know Python and a little C++.","I'm learning Godot and JavaScript."],
+         r:[[/(c#|c sharp|c\+\+|python|javascript|typescript|unity|unreal|godot|blender|lua|java|git|figma)/i,"Nice, {1} is really useful for us."]],
+         d:"Okay, good to know."},
+        {b:"Can you tell me about a project you worked on?",
+         h:["I made a small 2D platformer in Unity.","I created a website for my school.","I worked on a team project. We made a simple mobile game."],
+         r:[[/game|platformer|rpg|puzzle|shooter/i,"A game! Awesome. I'd love to play it sometime."],[/team|group|friends/i,"Team projects are great experience."],[/website|app|bot/i,"Nice, that's practical experience."]],
+         d:"Sounds interesting."},
+        {b:"What was the hardest part of that project, and how did you solve it?",
+         h:["The hardest part was fixing bugs. I searched online and asked my friends.","Time was a problem, so I made a plan and worked every day.","Working in a team was hard, but we talked a lot and solved it."],
+         r:[[/bug|error|crash/i,"Bugs, yes. Every developer's best friend!"],[/time|deadline|plan/i,"Good planning is an important skill."],[/team|talk|communicat/i,"Communication is half of the job, honestly."]],
+         d:"Good, that shows you can solve problems."},
+        {b:"How do you work in a team? What do you do when you disagree with someone?",
+         h:["I listen first, and then I explain my idea.","I try to find a compromise.","We can test both ideas and choose the better one."],
+         r:[[/test|try|prototype/i,"Testing both ideas. Very smart, that's how we do it here."],[/listen|compromise|calm|respect/i,"That's exactly what we look for."]],
+         d:"Okay, thank you."},
+        {b:"Do you have any questions for us?",
+         h:["Yes. What does a typical day look like here?","What games are you working on now?","Is there a chance to learn and grow in this job?"],
+         r:[[/day|typical|schedule/i,"Usually a short meeting in the morning, then coding, testing, and lots of coffee."],
+            [/learn|grow|mentor|career|develop/i,"Definitely. Every junior gets a mentor here."],
+            [/game|project|working on/i,"We're working on a cozy farming game. I can't say more, it's a secret!"],
+            [/salary|money|pay/i,"Good question. HR will talk about that in the next step."],
+            [/no\b|not now|nothing/i,"Okay, no problem!"]],
+         d:"Good question!"}
+      ],
+      end:"Thank you for your time! We'll get back to you by the end of the week."
+    },
+    hard:{
+      intro:"Финальное техническое интервью на позицию gameplay-программиста. Alex задаёт каверзные вопросы.",
+      steps:[
+        {b:"Thanks for joining us. I'm Alex, lead engineer at Pixel Forge. Walk me through your background. What got you into gamedev?",
+         h:["Sure. I've been tinkering with game engines since I was a teenager, and it just turned into a passion.","To be honest, I started out modding games, and that's how I figured out I wanted to make my own.","I come from a web dev background, but I switched to games because I wanted more creative freedom."],
+         r:[[/mod/i,"Modding! That's how half of our team started."],[/web|backend|frontend/i,"Web to games, interesting switch. Those skills transfer more than people think."],[/teen|kid|child|young/i,"Starting early always shows. Great."]],
+         d:"Got it, thanks."},
+        {b:"Tell me about a technical challenge you've faced recently. How did you tackle it?",
+         h:["We had serious performance issues on mobile, so I profiled the game and cut down draw calls.","I ran into a nasty bug with multiplayer sync. It took a while, but I tracked it down to a race condition.","Honestly, the biggest challenge was learning a new engine from scratch under a tight deadline."],
+         r:[[/profil|performance|fps|frame|optimi/i,"Profiling first instead of guessing. That's the right instinct."],
+            [/bug|race condition|sync|crash|network/i,"Nasty indeed. Those are the hardest to reproduce."],
+            [/learn|engine|deadline|scratch/i,"Learning under pressure is a skill in itself."]],
+         d:"Interesting. Thanks for the detail."},
+        {b:"Say the art team wants a feature that would tank the frame rate. How would you handle that conversation?",
+         h:["I'd sit down with them, figure out what they're really going for, and suggest a cheaper way to get a similar look.","I'd prototype it quickly and show them the numbers, so the decision is based on data, not opinions.","I'd be upfront about the trade-offs and look for a compromise, like a lower-quality version on weaker devices."],
+         r:[[/data|numbers|prototype|measure|test/i,"Data over opinions. I like that a lot."],[/compromise|trade-?off|lower|option/i,"Finding a middle ground. That's what keeps teams happy."],[/listen|understand|talk|sit down/i,"Starting by understanding their goal. Very mature approach."]],
+         d:"Okay, that's a reasonable approach."},
+        {b:"How do you keep your skills up to date? The industry moves pretty fast.",
+         h:["I try to build small side projects and take part in game jams.","I follow devlogs and GDC talks, and I read a lot of documentation, to be honest.","I learn from code reviews. Getting feedback from senior devs has been a game changer for me."],
+         r:[[/jam/i,"Game jams are fantastic. Shipping something in 48 hours teaches you a ton."],[/review|feedback|mentor/i,"Being open to feedback is huge. Not everyone is."]],
+         d:"Good habits."},
+        {b:"What's a game you think is brilliantly designed, and what would you have done differently?",
+         h:["Hades, hands down. The way the story ties into dying over and over is genius. I'd add a bit more variety to the late game, though.","I'd say Celeste. The controls feel perfect. If anything, I'd make the difficulty settings easier to find.","Portal 2. It teaches you everything without a single tutorial screen. Honestly, I wouldn't change much."],
+         r:[[/wouldn't change|perfect|nothing/i,"Fair, some games are just that good."],[/though|but|if anything|would add|would make/i,"Nice, a thoughtful critique. That's exactly what I was looking for."]],
+         d:"Good pick."},
+        {b:"Where do you see yourself in, say, three years?",
+         h:["I'd like to grow into a senior gameplay programmer and eventually lead a small team.","I'm aiming to specialize in graphics programming.","Honestly, I want to ship a game I'm truly proud of, and keep learning along the way."],
+         r:[[/lead|senior|manage/i,"Ambitious. We'd support that path."],[/graphic|shader|render/i,"Graphics! We're always short on graphics people."],[/ship|proud|learn/i,"That's a great mindset."]],
+         d:"Okay, clear goals."},
+        {b:"We're almost out of time. Is there anything you'd like to ask us?",
+         h:["What does success look like for this role in the first six months?","How do you handle crunch? Is work-life balance a priority here?","What's the team's biggest challenge right now?"],
+         r:[[/crunch|balance|overtime|burn/i,"Fair question. We try hard to avoid crunch. We plan our sprints realistically."],
+            [/success|six months|first|expect/i,"Mostly shipping small features on your own and getting comfortable with our codebase."],
+            [/challenge|problem|struggle/i,"Scaling our tools as the team grows. You might actually help with that!"],
+            [/remote|office|hybrid/i,"We're hybrid: two days in the office, the rest from home."]],
+         d:"Good question. Let's discuss that in the follow-up call."}
+      ],
+      end:"Great conversation. We'll be in touch within a week. Thanks for your time!"
+    }
+  }
+},
+{
+  id:"defense", emo:"🎓", color:"rgba(163,230,53,.15)", title:"Защита учебного проекта",
+  desc:"Представь проект комиссии и ответь на вопросы преподавателя.", persona:"Prof. Grant", role:"комиссия",
+  you:"Thank you for asking, but today the focus is on your work.",
+  levels:{
+    easy:{
+      intro:"Ты защищаешь проект перед комиссией. Профессор Grant задаёт вопросы.",
+      steps:[
+        {b:"Good afternoon. Please tell us the topic of your project.",
+         h:["Good afternoon! My project is about a mobile app for learning English.","The topic of my project is renewable energy in cities.","My project is a small video game about saving the ocean."],
+         r:[[/app|website|program|game|bot/i,"Interesting, a practical project. Good."],[/energy|ecology|climate|ocean|environment|nature/i,"An important topic these days."]],
+         d:"Thank you."},
+        {b:"Why did you choose this topic?",
+         h:["I chose it because it's important for young people.","I'm very interested in this topic, and I wanted to learn more.","I think many people have this problem, and I want to help."],
+         r:[[/because|since|important|interest|help/i,"That's a good reason."]],
+         d:"I see."},
+        {b:"What was the main goal of your project?",
+         h:["The main goal was to create a simple and useful app.","My goal was to find out how people feel about this problem.","The goal was to show that small changes can help a lot."],
+         d:"Clear. Thank you."},
+        {b:"How did you do your research? What methods did you use?",
+         h:["I made a survey and asked fifty students.","I read articles and watched interviews with experts.","I made a prototype and tested it with my friends."],
+         r:[[/survey|questionnaire|asked|interview/i,"A survey, good. How many people took part? Actually, let's move on."],[/prototype|test|experiment/i,"Testing a prototype, very practical."],[/read|article|book|source/i,"Good, working with sources is important."]],
+         d:"Okay."},
+        {b:"What results did you get?",
+         h:["The results show that most students like the idea.","We found out that seventy percent of people want this.","The prototype works, but it needs some improvements."],
+         r:[[/percent|%|\d+/i,"Numbers make your results more convincing. Well done."],[/improve|better|problem/i,"Good that you see what can be improved."]],
+         d:"Thank you."},
+        {b:"What problems did you have during the project?",
+         h:["I didn't have enough time, so I made a clear plan.","It was hard to find good information.","Some people didn't answer the survey, so I asked more people."],
+         r:[[/so |solved|fixed|plan/i,"Good, you found a solution."],[/time|deadline/i,"Time is always a problem, I know."]],
+         d:"I understand."},
+        {b:"Thank you. What would you do next if you had more time?",
+         h:["I would add more features and test it with more users.","I would like to talk to experts and improve the project.","I would make a better design and share the project online."],
+         d:"That sounds like a good plan."}
+      ],
+      end:"Thank you for your presentation. Very good work! The committee will announce the results soon."
+    },
+    hard:{
+      intro:"Комиссия настроена строго: вопросы с подвохом, нужно аргументированно защищать решения.",
+      steps:[
+        {b:"Thank you for the presentation. Let's dig a little deeper. How does your project differ from what already exists?",
+         h:["Good question. Most existing solutions focus on X, whereas mine targets a group that's often overlooked.","Unlike similar projects, mine is completely free and works offline, which makes it far more accessible.","To be honest, the idea itself isn't new, but my approach to it is. I combined two methods that usually aren't used together."],
+         r:[[/whereas|unlike|while|instead|differ/i,"A clear contrast. Good."],[/not new|honest/i,"I appreciate the honesty. That's rare."]],
+         d:"Alright, noted."},
+        {b:"Your sample seems quite small. How confident are you that your results are reliable?",
+         h:["That's a fair point. The sample is limited, so I treat the results as preliminary rather than conclusive.","I agree it's not huge, but the participants were carefully chosen to represent our target group.","To be honest, that's one of the main limitations, and I mention it in the conclusion."],
+         r:[[/fair|agree|limit|preliminary|admit/i,"Good. Acknowledging limitations is a sign of maturity."],[/very confident|totally|100/i,"Hmm, I'd be a bit more careful with claims like that."]],
+         d:"Okay."},
+        {b:"If you had to cut half your budget, which part of the project would you sacrifice, and why?",
+         h:["I'd scale back the design, because the core functionality matters more.","I'd cut the marketing part. A good product can spread by word of mouth.","I'd reduce the number of test groups, but keep the most representative one."],
+         r:[[/because|since|as\b|so that/i,"A well-argued choice."]],
+         d:"Interesting choice. Could you justify it a little more? Never mind, let's go on."},
+        {b:"Some might argue your solution only treats the symptoms, not the root cause. How would you respond?",
+         h:["I see where that's coming from, but I'd say it's a first step that makes bigger change possible.","That's true to some extent. That's why I suggest combining it with long-term measures.","I'd push back a little. The data actually shows a change in behavior, not just a quick fix."],
+         r:[[/push back|disagree|data|evidence/i,"Backed by data. Convincing."],[/true|extent|agree|partly|first step/i,"A balanced response. Good."]],
+         d:"Hmm, I see."},
+        {b:"What was the most unexpected thing you found out while working on this?",
+         h:["Surprisingly, people cared more about simplicity than about extra features.","I didn't expect older users to be so open to the idea.","The biggest surprise was how much small details affected the results."],
+         d:"That's a valuable insight."},
+        {b:"How could your project be scaled up or applied in a different context?",
+         h:["It could easily be adapted for other cities, since the method doesn't depend on location.","With some tweaks, the same approach could work in schools or even companies.","The next step would be partnering with a larger organization to reach more people."],
+         d:"Good, you're thinking beyond the assignment."},
+        {b:"Last question: looking back, what would you do differently if you started over?",
+         h:["I'd spend more time on research before jumping into the build.","I'd involve real users much earlier. That would've saved me a lot of rework.","I'd set more realistic milestones. I definitely underestimated how long testing takes."],
+         d:"Reflection is an important skill. Thank you."}
+      ],
+      end:"Thank you, that was a convincing defense. You handled the tough questions really well."
+    }
+  }
+},
+{
+  id:"conflict", emo:"🤝", color:"rgba(139,92,246,.2)", title:"Решение конфликта",
+  desc:"Поговори с одногруппником, который подвёл команду. Спокойно и по делу.", persona:"Jordan", role:"одногруппник",
+  you:"Me? Honestly, I've been stressed out too. But that's no excuse.",
+  levels:{
+    easy:{
+      intro:"Завтра дедлайн группового проекта, а Jordan не сделал свою часть. Нужно поговорить.",
+      steps:[
+        {b:"Hey... um, you wanted to talk to me? Is something wrong?",
+         h:["Yes, I want to talk about our project.","Hi, Jordan. Do you have a minute? It's about the presentation.","Yeah, I'm a little worried about our deadline."],
+         d:"Oh. Okay..."},
+        {b:"Is it about my part of the presentation? I'm sorry, I haven't finished it yet.",
+         h:["I understand, but the deadline is tomorrow.","It's okay, but why didn't you tell me earlier?","What happened? Is everything okay?"],
+         r:[[/happen|okay\?|alright|wrong|everything ok|are you ok/i,"Thanks for asking. I had a lot of problems this week. My grandma was sick."],
+            [/why|earlier|tell|before/i,"You're right, I should have told you. I'm really sorry."],
+            [/tomorrow|deadline|time/i,"I know, I know. I feel really bad about it."]],
+         d:"I know... I'm sorry."},
+        {b:"I just had so much going on this week. I feel terrible about it.",
+         h:["I understand. Everyone has bad weeks.","I see, but I did my part on time.","Okay. Let's think about how to fix this."],
+         r:[[/fix|solve|together|think|plan/i,"Yes, let's do that. Thank you."],[/understand|happens|okay|no problem/i,"Thanks. That means a lot."],[/my part|on time|i did/i,"You're right. That's not fair to you."]],
+         d:"Yeah..."},
+        {b:"What do you think we should do now?",
+         h:["Maybe we can finish it together tonight.","Can you finish your part by tomorrow morning?","Let's divide the work again. I can help with the slides."],
+         r:[[/together|help/i,"Really? That would be amazing."],[/morning|tonight|by tomorrow/i,"Okay, I'll do my best. I promise."]],
+         d:"Okay, that sounds fair."},
+        {b:"That sounds fair. But I'm really bad at making slides...",
+         h:["No problem, I can do the slides and you write the text.","I can show you how to do it. It's not hard.","Then you can prepare the speech, and I'll do the slides."],
+         r:[[/show|teach|help/i,"Thanks! I want to learn, actually."],[/i'll do|i will do|i can do/i,"Deal! I'll write everything else."]],
+         d:"Okay, great."},
+        {b:"Okay. And next time, how can we avoid this problem?",
+         h:["Let's talk every two days about our progress.","Please tell me early if you have problems.","We can use a shared calendar with all the deadlines."],
+         d:"Good idea. I'll do that."},
+        {b:"You're right. Thanks for not being angry with me. Are we good?",
+         h:["Yes, we're good. Let's do our best tomorrow!","Of course. Thanks for listening.","We're good. Just tell me earlier next time, okay?"],
+         r:[[/yes|good|of course|sure|ok|okay|fine/i,"Phew. Thank you!"]],
+         d:"Okay..."}
+      ],
+      end:"Deal. Thanks, really. Let's nail this presentation!"
+    },
+    hard:{
+      intro:"На встрече с руководителем Jordan представил твой анализ как свой. Пора поговорить начистоту.",
+      steps:[
+        {b:"Hey, you seem kind of tense. What's up?",
+         h:["Actually, I need to talk to you about something that's been bothering me.","Look, I'll be straight with you: I'm not happy about how the project is going.","Do you have a sec? I want to clear the air about yesterday's meeting."],
+         d:"Uh, okay. Sure, go ahead."},
+        {b:"Oh... is this about the meeting? I just presented the results. I didn't think it was a big deal.",
+         h:["The thing is, most of those results were mine, and my name wasn't even mentioned.","I get that you didn't mean any harm, but it felt like you took credit for my work.","It is kind of a big deal to me. I put a lot of hours into that analysis."],
+         r:[[/credit|mine|my work|my name|my analysis/i,"Oh. I... didn't realize it came across that way."],[/didn't mean|understand|get that/i,"I really didn't mean to, I swear."]],
+         d:"Hmm."},
+        {b:"Come on, we're a team. Does it really matter who said what?",
+         h:["It matters when our manager evaluates us individually.","I'm all for teamwork, but credit should go where it's due.","I'm not trying to blame you. I just want my contribution to be recognized."],
+         r:[[/manager|evaluat|review|promotion|individual/i,"Okay, fair. I didn't think about the reviews."],[/not trying to blame|recogni|contribution|due/i,"Okay, I get it. That's reasonable."]],
+         d:"Okay, I see your point."},
+        {b:"Okay, fair enough. I honestly didn't see it that way. What do you want me to do?",
+         h:["It'd mean a lot if you could mention my part in the follow-up email.","Maybe next time we could present together.","I just want us to agree on how we share credit from now on."],
+         r:[[/email|mention|message/i,"Yeah, I'll send it today. No problem."],[/together|both/i,"Presenting together actually sounds better for both of us."]],
+         d:"Okay, I can do that."},
+        {b:"Fine, I can do that. But to be honest, you've been pretty distant lately, and that bugs me too.",
+         h:["That's fair. I've been swamped and probably came off as cold.","I didn't realize that. Thanks for telling me. I'll work on it.","I guess I pulled back because I was frustrated. I should've brought it up sooner."],
+         r:[[/fair|sorry|realize|work on|should have|should've|my bad/i,"Thanks for saying that. I appreciate it."],[/not true|no\b|disagree/i,"Maybe it's just how it felt to me. Let's not argue about it."]],
+         d:"Okay."},
+        {b:"So how do we make sure this doesn't blow up again?",
+         h:["Let's have a quick check-in every Friday to touch base.","If something bothers either of us, we bring it up right away instead of letting it build up.","Let's set clear roles at the start of each project."],
+         d:"I like that."},
+        {b:"Sounds like a plan. Honestly, I'm glad we talked this out. Are we cool?",
+         h:["Yeah, we're cool. I appreciate you hearing me out.","Totally. No hard feelings.","We're good. Thanks for being open about it."],
+         r:[[/cool|good|yes|totally|no hard feelings|of course|sure/i,"Great. Thanks for being honest with me."]],
+         d:"Okay, cool."}
+      ],
+      end:"Great. Let's grab lunch later. My treat, as an apology."
+    }
+  }
+}
+];
+
+/* =========================================================
+   DATA: MINI DICTIONARY (idioms, phrasal verbs, fillers)
+   p = optional regex source for matching inflected forms
+   ========================================================= */
+const DICT = [
+ // Связки и филлеры
+ {en:"to be honest",ru:"честно говоря",ex:"To be honest, I'm a bit tired today.",c:"Связки и филлеры"},
+ {en:"honestly",ru:"честно; если честно",ex:"Honestly, it was the best show I've seen.",c:"Связки и филлеры"},
+ {en:"I mean",ru:"в смысле; то есть (уточнение)",ex:"It's good. I mean, it's not perfect, but it's good.",c:"Связки и филлеры"},
+ {en:"actually",ru:"вообще-то; на самом деле",ex:"Actually, I prefer tea.",c:"Связки и филлеры"},
+ {en:"by the way",ru:"кстати",ex:"By the way, are you free on Friday?",c:"Связки и филлеры"},
+ {en:"anyway",ru:"в любом случае; так вот (смена темы)",ex:"Anyway, let's get back to work.",c:"Связки и филлеры"},
+ {en:"you know",ru:"ну, знаешь (филлер)",ex:"It's, you know, kind of complicated.",c:"Связки и филлеры"},
+ {en:"kind of",ru:"вроде как; немного",ex:"I'm kind of nervous.",c:"Связки и филлеры",p:"kind of|kinda"},
+ {en:"sort of",ru:"что-то вроде; в некотором роде",ex:"It's sort of a comedy.",c:"Связки и филлеры"},
+ {en:"I guess",ru:"наверное; полагаю",ex:"I guess you're right.",c:"Связки и филлеры"},
+ {en:"the thing is",ru:"дело в том, что",ex:"The thing is, I don't have enough time.",c:"Связки и филлеры"},
+ {en:"on the other hand",ru:"с другой стороны",ex:"It's expensive. On the other hand, it's really good.",c:"Связки и филлеры"},
+ {en:"in my opinion",ru:"по-моему",ex:"In my opinion, the book is better than the movie.",c:"Связки и филлеры"},
+ {en:"to some extent",ru:"в какой-то степени",ex:"That's true to some extent.",c:"Связки и филлеры"},
+ {en:"if anything",ru:"если уж на то пошло",ex:"If anything, it's too short.",c:"Связки и филлеры"},
+ {en:"say",ru:"скажем; допустим (перед примером)",ex:"Where do you see yourself in, say, three years?",c:"Связки и филлеры",p:"say(?=, (?:three|two|five|ten|a|an|one))"},
+ {en:"whereas",ru:"тогда как; в то время как",ex:"I like summer, whereas my sister loves winter.",c:"Связки и филлеры"},
+ {en:"looking back",ru:"оглядываясь назад",ex:"Looking back, I'd do it differently.",c:"Связки и филлеры"},
+ {en:"hands down",ru:"без сомнения; однозначно",ex:"It's the best game ever, hands down.",c:"Связки и филлеры"},
+ {en:"for sure",ru:"точно; наверняка",ex:"I'll be there, for sure.",c:"Связки и филлеры"},
+ {en:"right away",ru:"сразу же; немедленно",ex:"I'll call you right away.",c:"Связки и филлеры"},
+ {en:"I hear you",ru:"понимаю тебя",ex:"I hear you. Mondays are hard.",c:"Связки и филлеры"},
+ {en:"fair enough",ru:"справедливо; ну ладно, логично",ex:"You're busy? Fair enough.",c:"Связки и филлеры"},
+ {en:"fair point",ru:"справедливое замечание",ex:"That's a fair point.",c:"Связки и филлеры"},
+ {en:"no worries",ru:"не переживай; без проблем",ex:"No worries, we can do it later.",c:"Связки и филлеры"},
+ {en:"sure thing",ru:"конечно; без проблем",ex:"Can you help me? — Sure thing!",c:"Связки и филлеры"},
+ {en:"good call",ru:"хорошее решение; верно подмечено",ex:"Bringing an umbrella was a good call.",c:"Связки и филлеры"},
+ {en:"sounds like a plan",ru:"договорились; отличный план",ex:"Pizza at seven? Sounds like a plan.",c:"Связки и филлеры"},
+ {en:"count me in",ru:"я в деле; я с вами",ex:"A movie night? Count me in!",c:"Связки и филлеры"},
+ {en:"deal",ru:"договорились; по рукам",ex:"You cook, I wash the dishes. Deal?",c:"Связки и филлеры",p:"deal(?=[!?.])"},
+ {en:"I'd rather",ru:"я бы предпочёл",ex:"I'd rather stay home tonight.",c:"Связки и филлеры"},
+ {en:"I'm torn between",ru:"не могу выбрать между",ex:"I'm torn between pizza and sushi.",c:"Связки и филлеры"},
+ {en:"what are you up to?",ru:"чем занимаешься? что делаешь?",ex:"Hey, what are you up to this weekend?",c:"Связки и филлеры",p:"what are you up to"},
+ {en:"here you go",ru:"вот, пожалуйста (протягивая что-то)",ex:"Here you go, your coffee.",c:"Связки и филлеры"},
+ {en:"coming right up",ru:"сейчас будет!",ex:"Two lattes? Coming right up!",c:"Связки и филлеры"},
+ {en:"keep the change",ru:"сдачи не надо",ex:"Here's ten dollars. Keep the change.",c:"Связки и филлеры"},
+ {en:"the more, the merrier",ru:"чем больше, тем веселее",ex:"Bring your friends! The more, the merrier.",c:"Идиомы"},
+ // Фразовые глаголы
+ {en:"drop by",ru:"заглянуть, зайти ненадолго",ex:"Drop by after work if you're free.",c:"Фразовые глаголы",p:"drop(?:s|ped|ping)? by"},
+ {en:"figure out",ru:"разобраться; понять",ex:"I can't figure out this bug.",c:"Фразовые глаголы",p:"figur(?:e|es|ed|ing) (?:it |this |that )?out"},
+ {en:"run into",ru:"столкнуться (с проблемой, человеком)",ex:"I ran into a problem with the code.",c:"Фразовые глаголы",p:"(?:run|runs|ran|running) into"},
+ {en:"track down",ru:"выследить; найти (причину)",ex:"I finally tracked down the bug.",c:"Фразовые глаголы",p:"track(?:s|ed|ing)? (?:it |this |that )?down"},
+ {en:"cut down",ru:"сократить",ex:"I need to cut down on sugar.",c:"Фразовые глаголы",p:"cut(?:s|ting)? down"},
+ {en:"walk me through",ru:"расскажи по шагам; проведи меня",ex:"Can you walk me through the process?",c:"Фразовые глаголы",p:"walk (?:me|us|you) through"},
+ {en:"get back to",ru:"ответить позже; вернуться к",ex:"I'll get back to you tomorrow.",c:"Фразовые глаголы",p:"get(?:s|ting)? back to|got back to"},
+ {en:"stick with",ru:"остаться верным; не менять",ex:"I'll stick with the classic version.",c:"Фразовые глаголы",p:"stick(?:s|ing)? with|stuck with"},
+ {en:"go for",ru:"выбрать; взять (что-то)",ex:"I'll go for the chocolate cake.",c:"Фразовые глаголы",p:"(?:go|goes|going|went) for"},
+ {en:"go downhill",ru:"скатиться; стать хуже",ex:"The show went downhill after season two.",c:"Фразовые глаголы",p:"(?:go|goes|going|went|gone) downhill"},
+ {en:"let down",ru:"подвести; разочаровать",ex:"The ending really let me down.",c:"Фразовые глаголы",p:"let(?:s|ting)? (?:me |you |him |her |us |them )?down"},
+ {en:"hang on",ru:"держаться; подожди",ex:"Hang on, I'll be right back.",c:"Фразовые глаголы",p:"hang(?:s|ing)? on"},
+ {en:"hang in there",ru:"держись! не сдавайся",ex:"Exams are hard, but hang in there!",c:"Идиомы"},
+ {en:"dive into",ru:"погрузиться; начать с головой",ex:"Let's dive into the details.",c:"Фразовые глаголы",p:"div(?:e|es|ed|ing) into"},
+ {en:"win over",ru:"переубедить; покорить",ex:"The visuals would win them over.",c:"Фразовые глаголы",p:"win(?:s|ning)? (?:them |him |her |me |you |us )?over|won (?:them |him |her |me |you |us )?over"},
+ {en:"stand out",ru:"выделяться",ex:"Her design really stands out.",c:"Фразовые глаголы",p:"stand(?:s|ing)? out|stood out"},
+ {en:"push back",ru:"возразить; не согласиться",ex:"I'd push back a little on that idea.",c:"Фразовые глаголы",p:"push(?:es|ed|ing)? back"},
+ {en:"bring up",ru:"поднять (тему); упомянуть",ex:"I should have brought it up sooner.",c:"Фразовые глаголы",p:"bring(?:s|ing)? (?:it |this |that )?up|brought (?:it |this |that )?up"},
+ {en:"build up",ru:"накапливаться",ex:"Don't let the stress build up.",c:"Фразовые глаголы",p:"build(?:s|ing)? up|built up"},
+ {en:"blow up",ru:"взорваться; перерасти в скандал",ex:"The argument blew up quickly.",c:"Фразовые глаголы",p:"blow(?:s|ing)? (?:anything |something |it )?up|blew up"},
+ {en:"come off as",ru:"производить впечатление; казаться",ex:"I didn't want to come off as rude.",c:"Фразовые глаголы",p:"(?:come|comes|came|coming) off as"},
+ {en:"pull back",ru:"отстраниться",ex:"I pulled back because I was frustrated.",c:"Фразовые глаголы",p:"pull(?:s|ed|ing)? back"},
+ {en:"hear (someone) out",ru:"выслушать до конца",ex:"Thanks for hearing me out.",c:"Фразовые глаголы",p:"hear(?:ing|d)? (?:me|you|him|her|us|them) out"},
+ {en:"touch base",ru:"сверить планы; коротко созвониться",ex:"Let's touch base on Friday.",c:"Фразовые глаголы"},
+ {en:"talk (it) out",ru:"обсудить и решить спор",ex:"I'm glad we talked this out.",c:"Фразовые глаголы",p:"talk(?:ed|ing)? (?:it|this|that) out"},
+ {en:"clear the air",ru:"прояснить ситуацию; разрядить обстановку",ex:"Let's clear the air before the meeting.",c:"Идиомы"},
+ {en:"find out",ru:"узнать; выяснить",ex:"We found out that most students agree.",c:"Фразовые глаголы",p:"(?:find|finds|found|finding) out"},
+ {en:"check out",ru:"посмотреть; заценить",ex:"You should check out this park.",c:"Фразовые глаголы",p:"check(?:s|ed|ing)? (?:it |this |that )?out"},
+ {en:"hang out",ru:"тусоваться; проводить время",ex:"Let's hang out this weekend.",c:"Фразовые глаголы",p:"hang(?:s|ing)? out|hung out"},
+ {en:"come up with",ru:"придумать",ex:"She came up with a great idea.",c:"Фразовые глаголы",p:"(?:come|comes|came|coming) up with"},
+ {en:"give up",ru:"сдаться; бросить",ex:"Don't give up!",c:"Фразовые глаголы",p:"(?:give|gives|gave|giving|given) up"},
+ {en:"end up",ru:"в итоге оказаться",ex:"We ended up watching the whole season.",c:"Фразовые глаголы",p:"end(?:s|ed|ing)? up"},
+ {en:"turn out",ru:"оказаться (в итоге)",ex:"It turned out to be easy.",c:"Фразовые глаголы",p:"turn(?:s|ed|ing)? out"},
+ {en:"get along with",ru:"ладить с кем-то",ex:"I get along with my teammates.",c:"Фразовые глаголы",p:"get(?:s|ting)? along with|got along with"},
+ {en:"keep up with",ru:"успевать за; быть в курсе",ex:"It's hard to keep up with new tech.",c:"Фразовые глаголы",p:"keep(?:s|ing)? up with|kept up with"},
+ {en:"up to date",ru:"актуальный; в курсе событий",ex:"I keep my skills up to date.",c:"Фразовые глаголы",p:"up[ -]to[ -]date"},
+ {en:"scale back",ru:"урезать; сократить масштаб",ex:"We had to scale back the design.",c:"Фразовые глаголы",p:"scal(?:e|es|ed|ing) back"},
+ {en:"scale up",ru:"масштабировать; расширить",ex:"Can the project be scaled up?",c:"Фразовые глаголы",p:"scal(?:e|es|ed|ing) up"},
+ {en:"tinker with",ru:"возиться; ковыряться (с техникой)",ex:"I love tinkering with old computers.",c:"Фразовые глаголы",p:"tinker(?:s|ed|ing)? with"},
+ {en:"start out",ru:"начинать (карьеру, путь)",ex:"I started out as a tester.",c:"Фразовые глаголы",p:"start(?:s|ed|ing)? out"},
+ {en:"break down",ru:"сломаться",ex:"The coffee machine broke down.",c:"Фразовые глаголы",p:"(?:break|breaks|broke|broken|breaking) down"},
+ {en:"get (someone) down",ru:"расстраивать; угнетать",ex:"Don't let it get you down.",c:"Фразовые глаголы",p:"get(?:s)? (?:you|me|him|her|us|them) down"},
+ {en:"look out for",ru:"обращать внимание; высматривать",ex:"Look out for the small details.",c:"Фразовые глаголы",p:"look(?:s|ing)? out for"},
+ {en:"keep an eye out for",ru:"следить; высматривать",ex:"I'll keep an eye out for it.",c:"Идиомы"},
+ // Идиомы
+ {en:"could use",ru:"не помешал бы; очень нужен",ex:"I could use a coffee right now.",c:"Идиомы"},
+ {en:"in the mood for",ru:"в настроении для; хочется",ex:"I'm in the mood for pizza.",c:"Идиомы"},
+ {en:"be up for",ru:"быть готовым к; хотеть попробовать",ex:"I'm up for a challenge.",c:"Идиомы",p:"(?:am|is|are|'m|'re|'s) up for"},
+ {en:"(not) a fan of",ru:"(не) фанат чего-то",ex:"I'm not a fan of horror movies.",c:"Идиомы",p:"a (?:big |huge )?fan of"},
+ {en:"pull an all-nighter",ru:"не спать всю ночь (учёба, работа)",ex:"I pulled an all-nighter before the exam.",c:"Идиомы",p:"pull(?:ing|ed|s)? an all-nighter|all-nighter"},
+ {en:"swamped",ru:"завален делами",ex:"I'm swamped with work this week.",c:"Идиомы"},
+ {en:"binge-watch",ru:"смотреть запоем",ex:"I binge-watched the whole season.",c:"Идиомы",p:"binge[- ]?watch(?:ed|ing|es)?|binge"},
+ {en:"through and through",ru:"до мозга костей; полностью",ex:"I'm a city person through and through.",c:"Идиомы"},
+ {en:"can't stand",ru:"терпеть не могу",ex:"I can't stand the cold.",c:"Идиомы",p:"can(?:'|no)?t stand"},
+ {en:"it depends",ru:"зависит от обстоятельств",ex:"It depends on the weather.",c:"Идиомы",p:"it depends|depends on"},
+ {en:"on the house",ru:"за счёт заведения",ex:"The dessert is on the house.",c:"Идиомы"},
+ {en:"make (someone's) day",ru:"очень порадовать",ex:"Your message made my day!",c:"Идиомы",p:"ma(?:de|ke|kes|king) (?:my|your|his|her|our|their) day"},
+ {en:"have plans",ru:"иметь планы; быть занятым",ex:"Sorry, I've got plans on Friday.",c:"Идиомы",p:"(?:'ve got|have|has|had) plans"},
+ {en:"take",ru:"мнение; взгляд (сущ.)",ex:"What's your take on this?",c:"Идиомы",p:"(?:your|my|his|her|interesting|balanced|hot) take"},
+ {en:"hot take",ru:"смелое/спорное мнение",ex:"Hot take: the sequel is better.",c:"Идиомы"},
+ {en:"compare notes",ru:"обменяться впечатлениями",ex:"Let's watch it and compare notes.",c:"Идиомы"},
+ {en:"recs",ru:"рекомендации (сленг)",ex:"Thanks for the recs!",c:"Идиомы"},
+ {en:"been there",ru:"проходил через это; знакомо",ex:"Ha, been there!",c:"Идиомы"},
+ {en:"in for a treat",ru:"тебя ждёт удовольствие",ex:"Try this cake. You're in for a treat!",c:"Идиомы"},
+ {en:"game changer",ru:"то, что всё меняет",ex:"This app was a game changer for me.",c:"Идиомы",p:"game[- ]changer"},
+ {en:"trade-off",ru:"компромисс; плюсы и минусы",ex:"There's always a trade-off between speed and quality.",c:"Идиомы",p:"trade-?offs?"},
+ {en:"upfront",ru:"честно и сразу; откровенно",ex:"I'll be upfront with you.",c:"Идиомы"},
+ {en:"tank",ru:"обрушить; резко ухудшить (сленг)",ex:"That feature would tank the frame rate.",c:"Идиомы",p:"tank(?= the)"},
+ {en:"tackle",ru:"взяться за решение (проблемы)",ex:"How did you tackle that challenge?",c:"Идиомы",p:"tackl(?:e|ed|es|ing)"},
+ {en:"nasty",ru:"противный; мерзкий (баг, ошибка)",ex:"I found a nasty bug.",c:"Идиомы"},
+ {en:"crunch",ru:"переработки перед релизом (геймдев)",ex:"The team was in crunch for months.",c:"Работа и учёба"},
+ {en:"work-life balance",ru:"баланс работы и личной жизни",ex:"Work-life balance matters to me.",c:"Работа и учёба"},
+ {en:"ship",ru:"выпустить (продукт, игру)",ex:"We shipped the game last year.",c:"Работа и учёба",p:"ship(?:ped|ping)?(?= (?:a|the|small|something|features?))"},
+ {en:"be in touch",ru:"связаться; быть на связи",ex:"We'll be in touch next week.",c:"Работа и учёба",p:"(?:be|keep|stay|get) in touch"},
+ {en:"dig deeper",ru:"копнуть глубже",ex:"Let's dig a little deeper.",c:"Работа и учёба",p:"dig (?:a little |a bit )?deeper"},
+ {en:"start over",ru:"начать заново",ex:"If I started over, I'd plan better.",c:"Фразовые глаголы",p:"start(?:ed|ing)? over"},
+ {en:"jump into",ru:"сразу взяться; броситься в",ex:"Don't jump into coding without a plan.",c:"Фразовые глаголы",p:"jump(?:s|ed|ing)? into"},
+ {en:"underestimate",ru:"недооценить",ex:"I underestimated how long it takes.",c:"Работа и учёба",p:"underestimat(?:e|ed|es|ing)"},
+ {en:"rework",ru:"переделка",ex:"Early testing saves a lot of rework.",c:"Работа и учёба"},
+ {en:"milestone",ru:"контрольная точка; этап",ex:"We hit our first milestone.",c:"Работа и учёба",p:"milestones?"},
+ {en:"preliminary",ru:"предварительный",ex:"These are preliminary results.",c:"Работа и учёба"},
+ {en:"overlooked",ru:"незамеченный; упущенный из виду",ex:"This group is often overlooked.",c:"Работа и учёба"},
+ {en:"word of mouth",ru:"сарафанное радио",ex:"The café grew by word of mouth.",c:"Идиомы"},
+ {en:"in one piece",ru:"целым и невредимым",ex:"We got home in one piece.",c:"Идиомы"},
+ {en:"take credit for",ru:"присвоить заслуги",ex:"He took credit for my work.",c:"Идиомы",p:"t(?:ake|akes|ook|aking) credit(?: for)?"},
+ {en:"credit where it's due",ru:"отдать должное тому, кто заслужил",ex:"Credit should go where it's due.",c:"Идиомы",p:"credit where it'?s due|where it'?s due"},
+ {en:"be straight with",ru:"говорить прямо; честно",ex:"I'll be straight with you.",c:"Идиомы",p:"(?:be|being) straight with"},
+ {en:"not a big deal",ru:"ничего страшного; ерунда",ex:"Don't worry, it's not a big deal.",c:"Идиомы",p:"(?:not )?a big deal"},
+ {en:"bug (someone)",ru:"раздражать; напрягать",ex:"It really bugs me.",c:"Идиомы",p:"bugs (?:me|you|him|her)"},
+ {en:"no hard feelings",ru:"без обид",ex:"No hard feelings, okay?",c:"Идиомы"},
+ {en:"are we cool?",ru:"мы в порядке? (без обид?)",ex:"Sorry about yesterday. Are we cool?",c:"Идиомы",p:"are we cool|we're cool"},
+ {en:"my treat",ru:"я угощаю",ex:"Let's grab lunch. My treat!",c:"Идиомы"},
+ {en:"nail",ru:"сделать идеально",ex:"You totally nailed it!",c:"Идиомы",p:"nail(?:ed)?(?= (?:it|this|that|the))"},
+ {en:"tense",ru:"напряжённый",ex:"You seem tense. What's up?",c:"Идиомы"},
+ {en:"stressed out",ru:"в стрессе; на нервах",ex:"I'm so stressed out about exams.",c:"Идиомы"},
+ {en:"a rough morning",ru:"тяжёлое утро",ex:"I'm having a rough morning.",c:"Идиомы",p:"(?:a )?rough (?:morning|day|week)"},
+ {en:"a bit of both",ru:"и то, и другое понемногу",ex:"Work or study? A bit of both.",c:"Идиомы"},
+ {en:"the golden middle",ru:"золотая середина",ex:"Medium size is the golden middle.",c:"Идиомы"},
+ {en:"piece of cake",ru:"проще простого",ex:"The test was a piece of cake.",c:"Идиомы"},
+ {en:"break the ice",ru:"растопить лёд; начать разговор",ex:"A joke can help break the ice.",c:"Идиомы"},
+ {en:"on the same page",ru:"на одной волне; одинаково понимать",ex:"Let's make sure we're on the same page.",c:"Идиомы"},
+ {en:"behind schedule",ru:"с отставанием от графика",ex:"We're a bit behind schedule.",c:"Работа и учёба"},
+ {en:"on track",ru:"по плану; в графике",ex:"The project is on track.",c:"Работа и учёба"},
+ {en:"spoiler",ru:"спойлер; раскрытие сюжета",ex:"No spoilers, please!",c:"Идиомы",p:"spoilers?|spoiler-free|spoil"},
+ {en:"cliffhanger",ru:"финал на самом интересном месте",ex:"The season ended on a cliffhanger.",c:"Идиомы"},
+ {en:"preachy",ru:"нравоучительный",ex:"The movie felt a bit preachy.",c:"Идиомы"},
+ {en:"hook",ru:"зацепить; увлечь",ex:"The first episode hooked me.",c:"Идиомы",p:"hooked"},
+ {en:"wholesome",ru:"милый, добрый, душевный",ex:"What a wholesome story!",c:"Идиомы"},
+ {en:"bold",ru:"смелый; насыщенный (вкус)",ex:"That's a bold pick.",c:"Идиомы"}
+];
+/* =========================================================
+   CORE: utils, state, storage
+   ========================================================= */
+const $ = (s, el=document) => el.querySelector(s);
+const $$ = (s, el=document) => Array.from(el.querySelectorAll(s));
+const esc = s => String(s).replace(/[&<>"']/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;",'"':"&quot;","'":"&#39;"}[c]));
+const escT = s => String(s).replace(/[&<>]/g, c => ({"&":"&amp;","<":"&lt;",">":"&gt;"}[c]));
+const today = () => { const d = new Date(); return d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0"); };
+const pick = a => a[Math.floor(Math.random()*a.length)];
+const cap = s => s ? s.charAt(0).toUpperCase() + s.slice(1) : s;
+const titleCase = s => s.replace(/\b([a-z])/g, (m,c)=>c.toUpperCase()).replace(/\b(And|Of|The|X)\b(?!$)/g, w => w==="X"?"x":w.toLowerCase()).replace(/^./, c=>c.toUpperCase());
+const wordsOf = s => (s.match(/[A-Za-z']+/g) || []);
+const isIOS = /iPhone|iPad|iPod/.test(navigator.userAgent) || (navigator.platform === "MacIntel" && navigator.maxTouchPoints > 1);
+
+let curView = "home";
+const STORE_KEY = "speakup_v1";
+const DEFAULT_STATE = {
+  xp:0, words:[], done:{}, days:[], history:[],
+  stats:{replies:0, errors:0, sessions:0, words:0, phrases:0},
+  settings:{rate:"auto", voiceURI:"", autoSpeak:true, feedback:false, autoSend:true, accent:"en-US",
+            provider:"openai", apiKey:"", model:""},
+  active:null
+};
+let S;
+function loadState(){
+  try{
+    const raw = localStorage.getItem(STORE_KEY);
+    const st = raw ? JSON.parse(raw) : {};
+    S = Object.assign({}, JSON.parse(JSON.stringify(DEFAULT_STATE)), st);
+    S.settings = Object.assign({}, DEFAULT_STATE.settings, st.settings || {});
+    S.stats = Object.assign({}, DEFAULT_STATE.stats, st.stats || {});
+    if (!S.settings.liveMode) { S.settings.autoSend = true; S.settings.feedback = false; S.settings.liveMode = 1; }
+  }catch(e){ S = JSON.parse(JSON.stringify(DEFAULT_STATE)); }
+}
+let saveTimer = null;
+function save(){
+  clearTimeout(saveTimer);
+  saveTimer = setTimeout(saveNow, 150);
+}
+function saveNow(){
+  try{ localStorage.setItem(STORE_KEY, JSON.stringify(S)); }
+  catch(e){ toast("Не удалось сохранить: память браузера заполнена."); }
+}
+window.addEventListener("pagehide", saveNow);
+document.addEventListener("visibilitychange", () => { if (document.hidden) saveNow(); });
+
+let toastTimer = null;
+function toast(msg, ms=3200){
+  const t = $("#toast"); t.textContent = msg; t.classList.add("show");
+  clearTimeout(toastTimer); toastTimer = setTimeout(() => t.classList.remove("show"), ms);
+}
+
+/* ---------- levels & XP ---------- */
+const LEVELS = [["A2",0],["A2+",150],["B1",400],["B1+",800],["B2",1400],["B2+",2200],["C1",3200],["C1+",4500]];
+function levelInfo(xp){
+  let i = 0; while (i < LEVELS.length-1 && xp >= LEVELS[i+1][1]) i++;
+  const cur = LEVELS[i], next = LEVELS[i+1];
+  const pct = next ? Math.round((xp-cur[1])/(next[1]-cur[1])*100) : 100;
+  return {name:cur[0], idx:i, next: next ? next[0] : null, need: next ? next[1]-xp : 0, pct};
+}
+function streak(){
+  const set = new Set(S.days); let n = 0; const d = new Date();
+  if (!set.has(today())) d.setDate(d.getDate()-1);
+  for(;;){
+    const k = d.getFullYear()+"-"+String(d.getMonth()+1).padStart(2,"0")+"-"+String(d.getDate()).padStart(2,"0");
+    if (set.has(k)) { n++; d.setDate(d.getDate()-1); } else break;
+  }
+  return n;
+}
+function markDay(){ const t = today(); if (!S.days.includes(t)) { S.days.push(t); if (S.days.length > 400) S.days.shift(); } }
+function updateHeader(){
+  const li = levelInfo(S.xp);
+  $("#lvlPill").textContent = li.name + " · " + S.xp + " XP";
+  $("#streakPill").textContent = "🔥 " + streak();
+}
+
+/* =========================================================
+   DICTIONARY HIGHLIGHTING
+   ========================================================= */
+const DICT_SRC = DICT.map(e => e.p || e.en.replace(/[.*+?^${}()|[\]\\]/g, "\\$&").replace(/\\\(someone\\\)|\\\(someone's\\\)|\\\(it\\\)|\\\(not\\\) /g, ""));
+const DICT_ORDER = DICT.map((e,i)=>i).sort((a,b) => DICT_SRC[b].length - DICT_SRC[a].length);
+const DICT_RE = new RegExp("(^|[^A-Za-z'])(?:" + DICT_ORDER.map(i => "(" + DICT_SRC[i] + ")").join("|") + ")(?![A-Za-z])", "gi");
+function dictMatches(text){
+  const found = []; DICT_RE.lastIndex = 0; let m;
+  while ((m = DICT_RE.exec(text))) {
+    for (let g = 2; g < m.length; g++) if (m[g] !== undefined) { found.push(DICT_ORDER[g-2]); break; }
+    if (m[0].length === 0) DICT_RE.lastIndex++;
+  }
+  return found;
+}
+function highlight(text){
+  return escT(text).replace(DICT_RE, function(){
+    const m = arguments; const pre = m[1];
+    for (let g = 2; g < 2 + DICT_ORDER.length; g++) {
+      if (m[g] !== undefined) return pre + '<span class="hl" data-i="' + DICT_ORDER[g-2] + '">' + m[g] + '</span>';
+    }
+    return m[0];
+  });
+}
+function findDictEntry(q){
+  q = q.toLowerCase().trim().replace(/[?!.,"']+$/,"").replace(/^["']+/,"");
+  let i = DICT.findIndex(e => e.en.toLowerCase().replace(/\(.*?\)\s?/g,"").trim() === q);
+  if (i >= 0) return i;
+  const ms = dictMatches(" " + q + " ");
+  return ms.length ? ms[0] : -1;
+}
+function inMyWords(en){ return S.words.some(w => w.en === en); }
+function addWord(entry){
+  if (inMyWords(entry.en)) return false;
+  S.words.unshift({en:entry.en, ru:entry.ru, ex:entry.ex || "", added:Date.now(), learned:false});
+  S.stats.words = S.words.length; save(); return true;
+}
+
+/* bottom sheet */
+function openSheet(html){
+  $("#sheetBody").innerHTML = html;
+  $("#sheetBg").classList.add("show"); $("#sheet").classList.add("show");
+}
+function closeSheet(){ $("#sheetBg").classList.remove("show"); $("#sheet").classList.remove("show"); }
+function showWordSheet(i){
+  const e = DICT[i]; if (!e) return;
+  const added = inMyWords(e.en);
+  openSheet(
+    '<div class="cat">' + esc(e.c) + '</div>' +
+    '<div class="en">' + esc(e.en) + '</div><div class="ru">' + esc(e.ru) + '</div>' +
+    '<div class="ex">' + esc(e.ex) + '</div>' +
+    '<div class="row"><button class="btn" data-say="' + esc(e.en) + '">🔊 Фраза</button>' +
+    '<button class="btn" data-say="' + esc(e.ex) + '">🔊 Пример</button></div>' +
+    '<div style="height:10px"></div>' +
+    '<button class="btn block ' + (added ? "" : "lime") + '" id="addWordBtn" ' + (added ? "disabled" : "") + '>' +
+      (added ? "✓ Уже в моём словаре" : "＋ Добавить в мой словарь") + '</button>');
+  const b = $("#addWordBtn");
+  if (b && !added) b.onclick = () => { addWord(e); b.textContent = "✓ Добавлено"; b.disabled = true; b.classList.remove("lime"); toast("Добавлено в «Мой словарь»"); if (curView === "dict") renderDict(); };
+}
+
+/* =========================================================
+   FEEDBACK ENGINE (offline grammar + naturalness)
+   ========================================================= */
+const AUX_BEFORE = new Set(["does","did","do","will","would","can","could","should","might","must","may","to","let","lets","make","makes","made","help","helps","helped","t","won","didn","doesn","don","can","couldn","shouldn","wouldn","watch","see","saw","heard","hear","have","had","has","like","love","hate","want","need","keep","kept","get","got","found","leave","left","put","enjoy","enjoyed","find","takes","take","took"]);
+const S_FORM = {have:"has", do:"does", go:"goes", try:"tries", study:"studies", watch:"watches", say:"says", fix:"fixes", miss:"misses", finish:"finishes"};
+const PAST = {go:"went",goes:"went",eat:"ate",eats:"ate",see:"saw",sees:"saw",watch:"watched",watches:"watched",play:"played",plays:"played",do:"did",does:"did",have:"had",has:"had",make:"made",makes:"made",buy:"bought",buys:"bought",work:"worked",works:"worked",finish:"finished",start:"started",meet:"met",take:"took",takes:"took",come:"came",comes:"came",get:"got",gets:"got",try:"tried",visit:"visited",study:"studied",write:"wrote",find:"found",say:"said",tell:"told",sleep:"slept",win:"won",lose:"lost",leave:"left",forget:"forgot",decide:"decided",call:"called",talk:"talked",help:"helped",live:"lived",give:"gave",spend:"spent",drink:"drank",run:"ran",begin:"began",build:"built",create:"created",make_:"made",learn:"learned",travel:"traveled",stay:"stayed",fix:"fixed",need:"needed",want:"wanted",like:"liked",love:"loved",hate:"hated",finishes:"finished",starts:"started"};
+const BASE_OF_PAST = {went:"go",saw:"see",did:"do",had:"have",made:"make",ate:"eat",bought:"buy",took:"take",came:"come",got:"get",knew:"know",thought:"think",said:"say",told:"tell",wrote:"write",found:"find",gave:"give",left:"leave",met:"meet",ran:"run",felt:"feel",slept:"sleep",understood:"understand",wanted:"want",liked:"like",played:"play",watched:"watch",worked:"work",finished:"finish",tried:"try",studied:"study",started:"start",called:"call",used:"use",needed:"need",helped:"help",decided:"decide",loved:"love",was:"be",were:"be",won:"win",lost:"lose",spent:"spend",forgot:"forget",began:"begin",built:"build"};
+const PP_TO_PAST = {done:"did",seen:"saw",gone:"went",eaten:"ate",taken:"took",written:"wrote",bought:"bought",made:"made",met:"met",found:"found",got:"got",gotten:"got",had:"had",told:"told",said:"said",watched:"watched",finished:"finished",played:"played",visited:"visited",started:"started",worked:"worked",tried:"tried",studied:"studied",decided:"decided",called:"called",created:"created",built:"built",lost:"lost",won:"won",forgotten:"forgot",begun:"began",given:"gave",spent:"spent",learned:"learned",learnt:"learnt",fixed:"fixed",completed:"completed",presented:"presented"};
+const PAST_MARK = /\b(yesterday|last (night|week|weekend|month|year|summer|winter|spring|autumn|time|monday|tuesday|wednesday|thursday|friday|saturday|sunday|semester)|\d+ (minutes?|hours?|days?|weeks?|months?|years?) ago|a (week|month|year|while) ago|long ago|in (19|20)\d\d|when i was (a kid|a child|little|young|younger))\b/i;
+const OBJ = {he:"him", she:"her", they:"them", we:"us", i:"me", you:"you", him:"him", her:"her", them:"them", us:"us", me:"me"};
+
+function baseVerb(v){ const l=v.toLowerCase(); const m={goes:"go",does:"do",has:"have",watches:"watch",fixes:"fix",finishes:"finish",tries:"try",studies:"study"}; return m[l] || l.replace(/s$/,""); }
+function prevWord(str, offset){ const m = str.slice(0, offset).match(/([A-Za-z']+)\W*$/); return m ? m[1].toLowerCase().replace(/'.*$/,"") : ""; }
+function keepCase(orig, repl){ return orig && orig[0] === orig[0].toUpperCase() && orig[0] !== orig[0].toLowerCase() ? cap(repl) : repl; }
+
+const RULES = [
+  // --- grammar errors (type e) ---
+  {re:/\b(I'm|I am|you're|you are|we're|we are|they're|they are|he's|he is|she's|she is)\s+(agree|disagree)\b/gi,
+   fix:(m,a,b)=>{ const s=a.toLowerCase(); const subj = s.startsWith("i")?"I":s.startsWith("you")?"you":s.startsWith("we")?"we":s.startsWith("they")?"they":s.startsWith("he")?"he":"she"; return keepCase(a, subj + " " + b + (/^(he|she)$/.test(subj)?"s":"")); },
+   msg:"«Agree» — это глагол, «am/is/are» не нужны: «I agree», а не «I am agree»."},
+  {re:/\bI(?:'m| am)?\s+have\s+(\d+)\s+years(\s+old)?\b/gi, fix:(m,n)=>"I'm "+n+" years old",
+   msg:"Возраст говорят через be: «I'm 20 (years old)», а не «I have 20 years»."},
+  {re:/\bI(?:'m| am) (\d+) years\b(?! old)/gi, fix:(m,n)=>"I'm "+n+" years old",
+   msg:"Скажите полностью: «I'm 20 years old» или просто «I'm 20»."},
+  {re:/\b(I|we|they|you) (was)\b/gi, test:(m,s)=>!/^i$/i.test(s), fix:(m,s)=>s+" were",
+   msg:"С we/they/you в прошедшем времени — «were»: «we were», «they were»."},
+  {re:/\bI were\b/gi, fix:"I was", pre:(str,off)=>!/\b(if|wish)\s*$/i.test(str.slice(0,off)),
+   msg:"С «I» в прошедшем времени — «was»: «I was»."},
+  {re:/\b(I|we|they|you)\s+(has|does|doesn't|is|isn't)\b/gi,
+   fix:(m,s,v)=>{ const l=v.toLowerCase(); const map={has:"have",does:"do","doesn't":"don't",is:s.toLowerCase()==="i"?"am":"are","isn't":s.toLowerCase()==="i"?"am not":"aren't"}; return s+" "+map[l]; },
+   msg:"С I/you/we/they: «have», «do/don't», «are» (has/does/is — только для he/she/it)."},
+  {re:/\b(he|she|it|this|that|everyone|everybody|nobody|somebody|my (?:friend|brother|sister|mom|dad|mother|father|teacher|boss))\s+don't\b/gi,
+   fix:(m,s)=>s+" doesn't", msg:"После he/she/it в отрицании — «doesn't»: «she doesn't like», а не «she don't»."},
+  {re:/\bpeople (is|was|has|thinks|says|wants|likes|knows|doesn't)\b/gi,
+   fix:(m,v)=>"people "+({is:"are",was:"were",has:"have",thinks:"think",says:"say",wants:"want",likes:"like",knows:"know","doesn't":"don't"}[v.toLowerCase()]),
+   msg:"«People» — множественное число: «people are», «people think»."},
+  {re:/\b(very|so) (like|love|want|enjoy|liked|loved|enjoyed)\b/gi, fix:(m,a,v)=>"really "+v,
+   msg:"«Very» не ставится перед глаголом. Говорят «I really like it» или «I like it very much»."},
+  {re:/\b(like|love|enjoy) very much (?=[a-z])/gi, fix:(m,v)=>"really "+v+" ", pre:()=>true,
+   msg:"Порядок слов: «I really like pizza» (или «I like pizza very much»), а не «I like very much pizza»."},
+  {re:/\bmore (better|worse|easier|harder|bigger|faster|cheaper|smaller|happier|longer|shorter)\b/gi, fix:(m,a)=>a,
+   msg:"Двойное сравнение: «better» уже значит «более хороший», «more» не нужно."},
+  {re:/\bthe most (best|worst)\b/gi, fix:(m,a)=>"the "+a, msg:"«Best/worst» уже превосходная степень — «the best», без «most»."},
+  {re:/\b(can|must|should|will|would|could|might|may) to (\w+)/gi, fix:(m,a,b)=>a+" "+b,
+   msg:"После модальных глаголов (can, must, should, will…) частица «to» не нужна: «I can swim»."},
+  {re:/\bwant(s|ed)? that (you|he|she|they|we|him|her|them|us|me) (\w+)/gi,
+   fix:(m,s,p,v)=>"want"+(s||"")+" "+OBJ[p.toLowerCase()]+" to "+baseVerb(v),
+   msg:"«Хочу, чтобы ты…» = «I want you to…», а не «I want that you…»."},
+  {re:/\bexplain (me|us|him|her|them)\b/gi, fix:(m,p)=>"explain to "+p, msg:"«Explain» требует «to»: «explain to me», а не «explain me»."},
+  {re:/\b(discuss|discussed|discussing|discusses) about\b/gi, fix:(m,a)=>a, msg:"«Discuss» используется без «about»: «discuss the project»."},
+  {re:/\b(I'm|I am|we're|we are|they're|they are|he's|he is|she's|she is|you're|you are)\s+(interesting|boring|exciting|tiring|confusing)\b(?=\s+(in|with|about|by|of)\b|\s*[.!,]?\s*$)/gi,
+   fix:(m,a,b)=>a+" "+({interesting:"interested",boring:"bored",exciting:"excited",tiring:"tired",confusing:"confused"}[b.toLowerCase()]),
+   msg:"Про чувства человека — окончание -ed: «I'm interested / bored / excited». С -ing — свойство предмета: «the film is boring»."},
+  {re:/\bsince (\d+|a few|two|three|four|five|several|many|a couple of) (years|months|weeks|days|hours)\b/gi,
+   fix:(m,a,b)=>"for "+a+" "+b, msg:"С периодом времени — «for»: «for 3 years». «Since» — с точкой отсчёта: «since 2020»."},
+  {re:/\b(didn't|did not|doesn't|does not|don't|do not|can't|cannot|won't|will not)\s+(\w+)\b/gi,
+   test:(m,a,v)=>!!BASE_OF_PAST[v.toLowerCase()] && !/^(was|were)$/i.test(v),
+   fix:(m,a,v)=>a+" "+BASE_OF_PAST[v.toLowerCase()],
+   msg:"После didn't / doesn't / can't глагол в начальной форме: «I didn't go», а не «I didn't went»."},
+  {re:/\b(make|made|making|makes) (a |some |many |the )?(photos?|pictures?|selfies?)\b/gi,
+   fix:(m,v,a,n)=>({make:"take",made:"took",making:"taking",makes:"takes"}[v.toLowerCase()])+" "+(a||"")+n,
+   msg:"Фото «делают» глаголом take: «take a photo», а не «make a photo»."},
+  {re:/\b(do|did|doing|does|done) (a |many |some |the |a lot of |lots of )?(mistakes?)\b/gi,
+   fix:(m,v,a,n)=>({do:"make",did:"made",doing:"making",does:"makes",done:"made"}[v.toLowerCase()])+" "+(a||"")+n,
+   msg:"Ошибки «делают» глаголом make: «make a mistake»."},
+  {re:/\b(say|said|says) (me|him|us|them)\b/gi, fix:(m,v,p)=>({say:"tell",said:"told",says:"tells"}[v.toLowerCase()])+" "+p,
+   msg:"Если указан собеседник, используйте «tell»: «tell me», «she told him». «Say» — без адресата: «say hello»."},
+  {re:/\b(go|goes|going|went|come|comes|came|coming|get|got|getting|arrive|arrived) to home\b/gi, fix:(m,v)=>v+" home",
+   msg:"С «home» после глаголов движения «to» не нужно: «go home», «get home»."},
+  {re:/\bmuch (people|friends|things|games|shows|episodes|problems|questions|ideas|students|users|bugs|books|movies|films|cartoons|times|days|hours|words|mistakes)\b/gi,
+   fix:(m,n)=>"many "+n, msg:"С исчисляемыми во множественном числе — «many» (или «a lot of»): «many people»."},
+  {re:/\b(informations|advices|feedbacks|knowledges|homeworks|researches|furnitures|softwares|equipments|evidences)\b/gi,
+   fix:(m,w)=>w.slice(0,-1).replace(/researche$/i,"research").replace(/advice$/i,"advice"), msg:"Это неисчисляемые существительные — без -s: information, advice, feedback, homework, research."},
+  {re:/\b(it|that|this|everything|he|she) (depend)\b/gi, fix:(m,s)=>s+" depends", msg:"«It depends» — с -s (he/she/it)."},
+  {re:/\b(it's|it is) depends?\b/gi, fix:"it depends", msg:"Правильно «It depends», без «is»."},
+  {re:/\bI think yes\b/gi, fix:"I think so", msg:"«Думаю, да» = «I think so», а не «I think yes»."},
+  {re:/\bI think no\b/gi, fix:"I don't think so", msg:"«Думаю, нет» = «I don't think so»."},
+  {re:/\b(listen|listens|listened|listening) (music|the music|podcasts?|songs?|the radio|him|her|me|them|us)\b/gi, fix:(m,v,o)=>v+" to "+o,
+   msg:"«Listen» требует «to»: «listen to music»."},
+  {re:/\bI(?:'m| am) (like|love|want|need|think|know|hate|prefer|enjoy|play|watch|work|study|live)\b/gi, fix:(m,v)=>"I "+v,
+   msg:"«Am» и смысловой глагол вместе не ставят: «I like», а не «I am like». Либо «I'm playing» (сейчас)."},
+  {re:/\b(I'm|I am|he's|he is|she's|she is|you're|you are)\s+(student|developer|programmer|designer|teacher|doctor|engineer|gamer|beginner|tester|artist|freelancer|manager|junior developer|game developer|web developer)\b/gi,
+   fix:(m,a,n)=>a+" a "+n, msg:"Перед профессией в единственном числе нужен артикль: «I'm a student», «I work as a developer»."},
+  {re:/\bas (developer|programmer|designer|teacher|engineer|tester|artist|freelancer|manager|junior developer|game developer|web developer|intern|barista)\b/gi,
+   fix:(m,n)=>"as "+(/^[aeiou]/i.test(n)?"an ":"a ")+n, msg:"«Работаю кем-то» = «work as a developer» (с артиклем)."},
+  {re:/\bin (monday|tuesday|wednesday|thursday|friday|saturday|sunday)s?\b/gi, fix:(m,d)=>"on "+cap(d.toLowerCase()), msg:"С днями недели — «on»: «on Friday»."},
+  {re:/\bin the weekends?\b/gi, fix:"on the weekend", msg:"«На выходных» = «on the weekend» (AmE) или «at the weekend» (BrE)."},
+  {re:/\bat (the )?(morning|evening|afternoon)\b/gi, fix:(m,t,p)=>"in the "+p, msg:"«Утром/вечером» = «in the morning / in the evening». «At» — только «at night»."},
+  {re:/\b(on|at) the (photo|picture)\b/gi, fix:(m,p,n)=>"in the "+n, msg:"«На фото» = «in the photo»."},
+  {re:/\b(and|but|because|so|think|guess|believe|said|know)\s+(is|was)\s+(very |so |really |too |quite |a bit |pretty )?(important|interesting|hard|difficult|easy|fun|good|great|bad|nice|cool|boring|cheap|expensive|possible|impossible|true|necessary|amazing|better|worse|okay|ok|funny|sad|scary|beautiful|useful|enough)\b/gi,
+   fix:(m,c,v,adv,adj)=>c+" "+(v.toLowerCase()==="is"?"it's":"it was")+" "+(adv||"")+adj,
+   msg:"В английском нужно подлежащее: «I think it's important», а не «I think is important»."},
+  {re:/^\s*(is|was)\s+(very |so |really |too |quite |pretty )?(important|interesting|hard|difficult|easy|fun|good|great|bad|nice|cool|boring|cheap|expensive|possible|impossible|true|necessary|amazing|funny|sad|scary|beautiful|useful)\b/gi,
+   fix:(m,v,adv,adj)=>(v.toLowerCase()==="is"?"It's":"It was")+" "+(adv||"")+adj,
+   msg:"Предложение не может начинаться с «is» без подлежащего: «It's interesting»."},
+  {re:/\bfor me (is|was)\b/gi, fix:(m,v)=>"for me, "+(v.toLowerCase()==="is"?"it's":"it was"), msg:"Нужно подлежащее «it»: «For me, it's important» или «It's important to me»."},
+  {re:/\b(what|how|where|why|when) (you|they|we) (think|want|like|mean|do|need|prefer|usually)\b/gi,
+   pre:(str)=>/\?\s*$/.test(str) || /^\s*(what|how|where|why|when)\b/i.test(str),
+   fix:(m,q,s,v)=>q+" do "+s+" "+v, msg:"В вопросе нужен вспомогательный глагол: «What do you think?», а не «What you think?»."},
+  {re:/\ba (honest|hour|honou?r|heir)\b/gi, fix:(m,w)=>"an "+w, msg:"Перед словами с немой h — «an»: «an hour», «an honest answer»."},
+  {re:/\ba ([aeiou][a-z]*)\b/gi, test:(m,w)=>!/^(uni|use|usu|uti|ure|eu|one|once|ewe|uk|ufo|uber|utopi)/i.test(w),
+   fix:(m,w)=>keepCase(m,"an "+w), msg:"Перед гласным звуком — «an»: «an apple», «an idea»."},
+  {re:/\ban ([b-df-gj-np-tv-z][a-z]*)\b/g, fix:(m,w)=>"a "+w, msg:"Перед согласным звуком — «a»: «a game», «a big city»."},
+  {re:/\b(he|she|it|everyone|everybody|nobody|somebody|my (?:friend|brother|sister|mom|dad|mother|father|teacher|boss|cat|dog))\s+(like|love|want|need|play|watch|work|live|know|think|make|get|go|do|have|try|study|feel|look|take|come|see|use|enjoy|hate|seem|mean|say|prefer|help|start|finish|fix)\b/gi,
+   pre:(str,off)=>!AUX_BEFORE.has(prevWord(str,off)),
+   fix:(m,s,v)=>{ const l=v.toLowerCase(); return s+" "+(S_FORM[l]||l+"s"); },
+   msg:"После he/she/it в Present Simple к глаголу добавляется -s: «she likes», «he has», «it works»."},
+  {re:/\bmy friend and me (go|went|are|were|did|do|like|play|watched|made)\b/gi, fix:(m,v)=>"my friend and I "+v,
+   msg:"В роли подлежащего — «my friend and I», а не «me»."},
+  // --- naturalness (type s) ---
+  {t:"s", re:/^\s*(yes|yeah|yep|yup)\s*[.!]?\s*$/i, fix:"Yeah, sure!", msg:"Одно «yes» звучит сухо. Добавьте пару слов: «Yeah, sure!», «Yes, definitely!»."},
+  {t:"s", re:/^\s*no\s*[.!]?\s*$/i, fix:"No, thanks.", msg:"Голое «no» звучит резко. Смягчите: «No, thanks» или «Not really, to be honest»."},
+  {t:"s", re:/^\s*(ok|okay|k)\s*[.!]?\s*$/i, fix:"Okay, sounds good!", msg:"Добавьте реакцию: «Okay, sounds good!», «Sure, why not?»."},
+  {t:"s", re:/\bI(?:'m| am) fine,? thanks?(?: you)?,? and you\??/gi, fix:"I'm good, thanks! How about you?", msg:"«I'm fine, thank you, and you?» — учебниковая фраза. В жизни чаще: «I'm good, thanks! How about you?»"},
+  {t:"s", re:/\bI want (a|an|some|the|one|two|to order|to get|to buy|to have)\b/gi, fix:(m,a)=>"I'd like "+a,
+   msg:"«I want…» в просьбе звучит резковато. Вежливее: «I'd like…» или «Can I get…?»."},
+  {t:"s", re:/^\s*give me\b/i, fix:"Could I get", msg:"«Give me» звучит как приказ. Лучше: «Could I get…, please?»."},
+  {t:"s", re:/\bI don't know\b(?=\s*[.!,?]|\s+(?:what|how|if|whether|why|where|when|who|which|yet|exactly|really)\b|\s*$)/gi, fix:"I'm not sure", msg:"«I'm not sure» звучит мягче и естественнее, чем «I don't know»."},
+  {t:"s", re:/\bvery very\b/gi, fix:"really, really", msg:"Вместо «very very» носители скажут «really, really» или подберут сильное слово (amazing, awful)."},
+  {t:"s", re:/\bvery (tasty|delicious)\b/gi, fix:"really good", msg:"«Tasty» в речи звучит реже — чаще говорят «really good» или «delicious»."},
+  {t:"s", re:/\bvery (big|good|bad|small|tired|interesting|funny|beautiful|happy|angry|hungry|scared|cold|hot)\b/gi,
+   fix:(m,a)=>({big:"huge",good:"great",bad:"terrible",small:"tiny",tired:"exhausted",interesting:"fascinating",funny:"hilarious",beautiful:"gorgeous",happy:"thrilled",angry:"furious",hungry:"starving",scared:"terrified",cold:"freezing",hot:"boiling"}[a.toLowerCase()]),
+   msg:"Вместо «very + прилагательное» носители часто берут сильное слово: very tired → exhausted, very funny → hilarious.", lvl:"hard"},
+  {t:"s", re:/\b(I am|it is|do not|does not|did not|I will|you are|we are|they are|that is|there is|is not|are not|cannot|can not|I would|I have not|was not|will not)\b(?=\s+[A-Za-z])/gi,
+   fix:(m)=>({"i am":"I'm","it is":"it's","do not":"don't","does not":"doesn't","did not":"didn't","i will":"I'll","you are":"you're","we are":"we're","they are":"they're","that is":"that's","there is":"there's","is not":"isn't","are not":"aren't","cannot":"can't","can not":"can't","i would":"I'd","i have not":"I haven't","was not":"wasn't","will not":"won't"}[m.toLowerCase()]),
+   test:(m,a,off,str)=>!/[?]\s*$/.test(str) || !/^(is not|are not)$/i.test(m),
+   msg:"В разговорной речи обычно сокращают: I'm, it's, don't, can't — так звучит живее."}
+];
+
+function finalize(s){
+  s = s.replace(/\s+/g, " ").trim();
+  s = s.replace(/\bi\b/g, "I").replace(/\bi'(m|ve|ll|d)\b/gi, (m,a)=>"I'"+a.toLowerCase());
+  s = s.replace(/\s+([,.!?])/g, "$1");
+  if (s) s = cap(s);
+  if (s && !/[.!?…]$/.test(s)) s += /^(what|how|where|why|when|who|which|do|does|did|can|could|would|is|are|will|have|has|should|may)\b/i.test(s) ? "?" : ".";
+  return s;
+}
+const normCmp = s => s.toLowerCase().replace(/[^a-z0-9' ]/g, "").replace(/\s+/g, " ").trim();
+const FILLERS = /\b(to be honest|honestly|i mean|actually|by the way|anyway|you know|kind of|sort of|i guess|the thing is|on the other hand|in my opinion|well,|basically|literally|to be fair|frankly|i'd say|if you ask me)\b/i;
+
+function analyze(text, lvl, altHints){
+  let s = " " + text.trim() + " ";
+  s = s.replace(/\s+/g, " ");
+  const items = []; let errors = 0;
+  // past markers: tense fixes first
+  if (PAST_MARK.test(s)) {
+    let changed = false;
+    s = s.replace(/\b(I|we|they|you|he|she)\s+(?:have|has|'ve|'s)\s+(\w+)\b/gi, (m, subj, pp) => {
+      const p = PP_TO_PAST[pp.toLowerCase()]; if (!p) return m; changed = true; return subj + " " + p; });
+    if (changed) { items.push({t:"e", m:"С yesterday / last… / ago не используют Present Perfect (have done) — только Past Simple: «I watched it yesterday»."}); errors++; }
+    let ch2 = false;
+    s = s.replace(/\b(I|we|they|you|he|she|and)\s+(go|goes|eat|eats|see|sees|watch|watches|play|plays|do|does|have|has|make|makes|buy|buys|work|works|finish|finishes|start|starts|meet|take|takes|come|comes|get|gets|try|visit|study|write|find|tell|sleep|win|lose|leave|forget|decide|call|talk|help|give|spend|drink|run|begin|build|create|learn|travel|stay|fix)\b/gi,
+      (m, subj, v, off, str) => { if (AUX_BEFORE.has(prevWord(str, off))) return m; const p = PAST[v.toLowerCase()]; if (!p) return m; ch2 = true; return subj + " " + p; });
+    if (ch2) { items.push({t:"e", m:"Есть указание на прошлое (yesterday, last…, ago) — нужен Past Simple: went, watched, did, had."}); errors++; }
+  }
+  for (const r of RULES) {
+    if (r.lvl === "hard" && lvl !== "hard") continue;
+    r.re.lastIndex = 0;
+    if (!r.re.test(s)) continue;
+    r.re.lastIndex = 0;
+    let hit = false;
+    const src = s;
+    s = s.replace(r.re, function(){
+      const args = Array.from(arguments);
+      const m = args[0]; const off = args[args.length-2]; const str = args[args.length-1];
+      const groups = args.slice(1, -2);
+      if (r.pre && !r.pre(str, off)) return m;
+      if (r.test && !r.test(m, ...groups.concat([off, str]))) return m;
+      hit = true;
+      const out = typeof r.fix === "function" ? r.fix(m, ...groups) : r.fix;
+      return keepCase(m, out);
+    });
+    if (hit && s !== src) {
+      const t = r.t || "e";
+      if (!items.some(x => x.m === r.msg)) { items.push({t, m:r.msg}); if (t === "e") errors++; }
+    }
+  }
+  const native = finalize(s);
+  const changed = normCmp(native) !== normCmp(text);
+  // tips
+  const wc = wordsOf(text).length;
+  const used = dictMatches(" " + text + " ");
+  if (used.length) items.push({t:"t", m:"🔥 Класс! Вы использовали «" + DICT[used[0]].en + "» — так говорят носители."});
+  else if (lvl === "hard" && wc >= 4 && !FILLERS.test(text) && Math.random() < 0.45)
+    items.push({t:"t", m:"Добавьте разговорную связку, например «" + pick(["To be honest, …","Actually, …","I mean, …","Honestly, …","The thing is, …"]) + "» — речь зазвучит естественнее."});
+  if (lvl === "hard" && wc > 0 && wc < 5 && !items.some(x=>x.t==="s"))
+    items.push({t:"t", m:"Для уровня B2+ попробуйте развернуть ответ: добавьте причину (because…) или пример."});
+  else if (lvl !== "hard" && wc > 0 && wc < 3 && !items.some(x=>x.t==="s"))
+    items.push({t:"t", m:"Попробуйте ответить полным предложением — так быстрее растёт беглость."});
+  let alt = "";
+  if (altHints && altHints.length) {
+    const others = altHints.filter(h => normCmp(h) !== normCmp(native));
+    if (others.length) alt = pick(others);
+  }
+  return {native, changed, items, errors, used, wc, alt};
+}
+function scoreFor(a, lvl){
+  let p = 5 + Math.min(a.wc, 12) + Math.min(a.used.length * 5, 10) + (FILLERS.test(a.native) ? 3 : 0) - a.errors * 3;
+  p = Math.max(2, p);
+  return Math.round(lvl === "hard" ? p * 1.5 : p);
+}
+
+/* =========================================================
+   TEXT-TO-SPEECH (prefers local voices)
+   ========================================================= */
+const TTS = {
+  ok: "speechSynthesis" in window,
+  voices: [],
+  load(){
+    if (!this.ok) return;
+    const all = speechSynthesis.getVoices();
+    this.voices = all.filter(v => /^en([-_]|$)/i.test(v.lang)).sort((a,b) =>
+      (b.localService - a.localService) || (rankLang(a.lang) - rankLang(b.lang)) || a.name.localeCompare(b.name));
+    if (curView === "set") renderSettingsVoices();
+  },
+  voice(){
+    if (!this.voices.length) return null;
+    const saved = this.voices.find(v => v.voiceURI === S.settings.voiceURI);
+    if (saved) return saved;
+    return this.voices.find(v => v.localService && /en[-_]US/i.test(v.lang)) ||
+           this.voices.find(v => v.localService && /en[-_]GB/i.test(v.lang)) ||
+           this.voices.find(v => v.localService) || this.voices[0];
+  },
+  rate(lvl){
+    const r = S.settings.rate;
+    if (r === "auto") return (lvl || (session && session.lvl)) === "hard" ? 1.0 : 0.8;
+    return Number(r) || 1;
+  },
+  speak(text, opts={}){
+    if (!this.ok || !text) return;
+    try{
+      speechSynthesis.cancel();
+      const clean = String(text).replace(/[\u{1F300}-\u{1FAFF}\u{2600}-\u{27BF}]/gu, "").replace(/\s+/g, " ").trim();
+      const chunks = clean.match(/[^.!?]+[.!?]*\s*/g) || [clean];
+      const v = this.voice(); const rate = (opts.rate || this.rate()) * (opts.slow ? 0.8 : 1);
+      chunks.forEach((c, i) => {
+        const u = new SpeechSynthesisUtterance(c.trim());
+        if (v) { u.voice = v; u.lang = v.lang; } else u.lang = "en-US";
+        u.rate = rate; u.pitch = 1;
+        if (i === chunks.length-1 && opts.onend) u.onend = opts.onend;
+        speechSynthesis.speak(u);
+      });
+    }catch(e){ /* silent: TTS is optional */ }
+  },
+  stop(){ if (this.ok) try{ speechSynthesis.cancel(); }catch(e){} }
+};
+function rankLang(l){ l = l.replace("_","-"); return /en-US/i.test(l) ? 0 : /en-GB/i.test(l) ? 1 : /en-AU|en-CA|en-IE|en-NZ/i.test(l) ? 2 : 3; }
+if (TTS.ok) {
+  TTS.load();
+  speechSynthesis.onvoiceschanged = () => TTS.load();
+  setTimeout(() => TTS.load(), 800);
+}
+
+/* =========================================================
+   SPEECH RECOGNITION with silent fallback to typing
+   ========================================================= */
+const SR = window.SpeechRecognition || window.webkitSpeechRecognition;
+const REC = { active:false, inst:null, liveText:"", gotText:false, pressAt:0, failCount:0 };
+
+function setRecUI(on, label){
+  $("#micwrap").classList.toggle("rec", on);
+  const l = $("#recLabel");
+  l.classList.toggle("on", on);
+  l.textContent = label || (on ? "● Слушаю… говори по-английски" : (SR ? "Нажми или удерживай микрофон" : "Печатай или используй 🎤 на клавиатуре"));
+}
+function typingFallback(msg){
+  setRecUI(false, "Печатай или используй 🎤 на клавиатуре телефона");
+  if (msg) toast(msg, 5000);
+  const t = $("#txt"); t.focus();
+}
+function startRec(){
+  TTS.stop();
+  if (!SR) { typingFallback("Голосовой ввод браузера недоступен. Печатай или нажми 🎤 на клавиатуре телефона."); return; }
+  const localOK = isIOS || ("processLocally" in (SR.prototype || {}));
+  if (!navigator.onLine && !localOK) { typingFallback("Нет интернета — распознавание браузера не работает. Используй голосовой ввод клавиатуры (🎤 на клавиатуре)."); return; }
+  try{
+    const r = new SR();
+    r.lang = S.settings.accent || "en-US";
+    r.interimResults = false; r.continuous = false; r.maxAlternatives = 1;
+    if (!navigator.onLine && "processLocally" in r) { try{ r.processLocally = true; }catch(e){} }
+    REC.liveText = ""; REC.gotText = false;
+    r.onstart = () => { REC.active = true; setRecUI(true); };
+    r.onresult = (ev) => {
+      let txt = "";
+      for (let i = 0; i < ev.results.length; i++) if (ev.results[i].isFinal !== false) txt += ev.results[i][0].transcript;
+      txt = txt.trim();
+      if (txt) { REC.liveText = txt; REC.gotText = true; }
+    };
+    r.onerror = (ev) => {
+      REC.active = false;
+      const e = ev.error;
+      if (e === "aborted") return;
+      if (e === "no-speech") { setRecUI(false, "Не расслышал. Попробуй ещё раз или напечатай."); return; }
+      REC.failCount++;
+      const msgs = {
+        "network":"Распознавание речи требует интернет. Напечатай ответ или используй 🎤 на клавиатуре телефона.",
+        "not-allowed":"Нет доступа к микрофону. Разреши его в настройках браузера — а пока печатай или диктуй с клавиатуры.",
+        "service-not-allowed":"Голосовой сервис браузера недоступен. Печатай или используй 🎤 на клавиатуре.",
+        "audio-capture":"Микрофон не найден. Можно печатать ответ.",
+        "language-not-supported":"Этот язык распознавания не поддерживается. Смени акцент в Настройках или печатай."
+      };
+      typingFallback(msgs[e] || "Голосовой ввод сейчас недоступен — напечатай ответ.");
+    };
+    r.onend = () => {
+      const was = REC.active; REC.active = false;
+      if ($("#micwrap").classList.contains("rec")) setRecUI(false);
+      if (REC.gotText && REC.liveText) {
+        const said = REC.liveText; REC.liveText = ""; REC.gotText = false;
+        if (S.settings.autoSend === true && !busy && session && !session.done) sendInput(said, true);
+        else {
+          const t = $("#txt"); t.value = (t.value.trim() ? t.value.trim() + " " : "") + said;
+          autoGrow(); updateSend();
+          setRecUI(false, "Проверь текст и нажми ➤ (можно поправить)");
+        }
+      }
+      void was;
+    };
+    REC.inst = r;
+    r.start();
+    setRecUI(true, "Подключаю микрофон…");
+  }catch(e){
+    REC.active = false;
+    typingFallback("Не удалось запустить микрофон. Напечатай ответ или используй 🎤 на клавиатуре.");
+  }
+}
+function stopRec(){ if (REC.inst) try{ REC.inst.stop(); }catch(e){} }
+function abortRec(){ if (REC.inst) try{ REC.inst.abort(); }catch(e){} REC.active = false; setRecUI(false); }
+/* =========================================================
+   CHAT ENGINE (scenarios + AI)
+   ========================================================= */
+let session = null;   // {type:'scen'|'ai', sid, lvl, step, msgs, score, errors, replies, used, hints, done, ai:{topic,history}}
+let busy = false;
+
+function scen(id){ return SCENARIOS.find(s => s.id === id); }
+function curSteps(){ return scen(session.sid).levels[session.lvl].steps; }
+function lvlLabel(l){ return l === "hard" ? "Челлендж (B2+)" : "Комфортно (A2–B1)"; }
+
+function openChat(){
+  $("#chatView").classList.add("active"); document.body.classList.add("chat-open");
+  $("#muteBtn").textContent = S.settings.autoSpeak ? "🔊" : "🔇";
+  setRecUI(false); $("#hintBox").classList.remove("show"); $("#hintBox").innerHTML = "";
+}
+function closeChat(){
+  abortRec(); TTS.stop();
+  $("#chatView").classList.remove("active"); document.body.classList.remove("chat-open");
+  if (session && !session.done) { S.active = session; save(); toast("Диалог сохранён — его можно продолжить позже."); }
+  session = null; renderHome(); updateHeader();
+}
+function updateChatHeader(){
+  if (!session) return;
+  if (session.type === "ai") {
+    $("#chatTitle").innerHTML = "🤖 Свободный диалог<small>" + esc((session.ai.topic || "любая тема") + " · " + lvlLabel(session.lvl)) + "</small>";
+    $("#chatProg").style.width = Math.min(100, session.replies * 10) + "%";
+  } else {
+    const sc = scen(session.sid), n = curSteps().length;
+    $("#chatTitle").innerHTML = sc.emo + " " + esc(sc.title) + "<small>" + esc(lvlLabel(session.lvl) + " · " + Math.min(session.step + 1, n) + "/" + n) + "</small>";
+    $("#chatProg").style.width = Math.round(Math.min(session.step, n) / n * 100) + "%";
+  }
+}
+function scrollDown(){ const m = $("#msgs"); requestAnimationFrame(() => { m.scrollTop = m.scrollHeight; }); }
+
+function renderMsg(o){
+  const box = $("#msgs"); let el;
+  if (o.k === "bot") {
+    el = document.createElement("div"); el.className = "msg bot";
+    const who = session && session.type === "ai" ? "AI" : (session ? scen(session.sid).persona : "");
+    el.innerHTML = '<div class="who">' + esc(who) + '</div><div>' + highlight(o.x) + '</div>' +
+      '<div class="act"><button data-say="' + esc(o.x) + '">🔊 Ещё раз</button><button data-say="' + esc(o.x) + '" data-slow="1">🐢 Медленно</button></div>';
+  } else if (o.k === "user") {
+    el = document.createElement("div"); el.className = "msg user"; el.textContent = o.x;
+  } else if (o.k === "sys") {
+    el = document.createElement("div"); el.className = "msg sys"; el.textContent = o.x;
+  } else if (o.k === "fb") {
+    el = document.createElement("div"); el.className = "fb"; el.innerHTML = feedbackHTML(o.d);
+  } else if (o.k === "sum") {
+    el = document.createElement("div"); el.className = "card summary"; el.style.alignSelf = "stretch"; el.innerHTML = summaryHTML(o.d);
+  }
+  if (el) { box.appendChild(el); scrollDown(); }
+  return el;
+}
+function pushMsg(o){ session.msgs.push(o); if (session.msgs.length > 120) session.msgs.splice(0, session.msgs.length - 120); renderMsg(o); }
+
+function feedbackHTML(d){
+  let h = '<span class="pts">+' + d.pts + ' XP</span><div class="lab">' + (d.changed ? "Как сказал бы носитель" : "Обратная связь") + '</div>';
+  if (d.changed) {
+    h += '<div class="native">' + highlight(d.native) + ' <button class="hl" style="border:0" data-say="' + esc(d.native) + '">🔊</button></div>';
+  } else {
+    h += '<div class="good">✓ Звучит естественно!</div>';
+  }
+  if (d.expl) h += '<div style="margin-top:6px">' + esc(d.expl) + '</div>';
+  if (d.items && d.items.length) {
+    h += "<ul>" + d.items.map(i => '<li class="' + i.t + '">' + esc(i.m) + "</li>").join("") + "</ul>";
+  }
+  if (d.alt) h += '<div style="margin-top:8px;color:var(--muted)">Ещё вариант: <span style="color:var(--text)">' + highlight(d.alt) + '</span> <button class="hl" style="border:0" data-say="' + esc(d.alt) + '">🔊</button></div>';
+  return h;
+}
+function summaryHTML(d){
+  return '<div style="font-size:40px">🏆</div><div class="big">+' + d.xp + ' XP</div>' +
+    '<p class="sub" style="margin:4px 0 14px">' + esc(d.title) + '</p>' +
+    '<div class="grid2"><div class="stat"><b>' + d.replies + '</b><span>ответов</span></div>' +
+    '<div class="stat"><b>' + d.errors + '</b><span>ошибок разобрано</span></div>' +
+    '<div class="stat"><b>' + d.phrases + '</b><span>живых фраз</span></div>' +
+    '<div class="stat"><b>' + d.words + '</b><span>слов сказано</span></div></div>' +
+    '<div style="height:14px"></div><div class="row" style="justify-content:center">' +
+    '<button class="btn primary" data-act="again">🔁 Ещё раз</button>' +
+    (d.lvl === "easy" ? '<button class="btn cyan" data-act="harder">🚀 Челлендж</button>' : '') +
+    '<button class="btn" data-act="home">К сценариям</button></div>';
+}
+
+function showTyping(){ const t = document.createElement("div"); t.className = "typing"; t.id = "typing"; t.innerHTML = "<i></i><i></i><i></i>"; $("#msgs").appendChild(t); scrollDown(); }
+function hideTyping(){ const t = $("#typing"); if (t) t.remove(); }
+function botSay(text, delay){
+  return new Promise(res => {
+    showTyping();
+    setTimeout(() => {
+      hideTyping(); pushMsg({k:"bot", x:text}); session.lastBot = text;
+      if (S.settings.autoSpeak) TTS.speak(text);
+      res();
+    }, delay == null ? 650 + Math.min(text.length * 8, 900) : delay);
+  });
+}
+
+/* ----- start / resume ----- */
+function startScenario(sid, lvl){
+  const sc = scen(sid);
+  session = {type:"scen", sid, lvl, step:0, msgs:[], score:0, errors:0, replies:0, used:[], words:0, done:false, started:Date.now()};
+  S.active = null; save();
+  $("#msgs").innerHTML = ""; openChat(); updateChatHeader();
+  pushMsg({k:"sys", x:sc.levels[lvl].intro});
+  botSay(sc.levels[lvl].steps[0].b, 500).then(saveActive);
+}
+function resumeSession(){
+  const a = S.active; if (!a) return;
+  session = a; S.active = null;
+  $("#msgs").innerHTML = ""; openChat(); updateChatHeader();
+  session.msgs.forEach(renderMsg);
+  if (session.type === "ai" && !session.msgs.some(m => m.k === "bot")) aiTurn("START");
+  scrollDown();
+}
+function saveActive(){ if (session && !session.done) { S.active = session; save(); } }
+
+/* ----- input ----- */
+function autoGrow(){ const t = $("#txt"); t.style.height = "auto"; t.style.height = Math.min(t.scrollHeight, 130) + "px"; }
+function updateSend(){ $("#send").disabled = !$("#txt").value.trim() || busy; }
+function sendInput(voiceText, isVoice){
+  const t = $("#txt");
+  const text = (typeof voiceText === "string" ? voiceText : t.value).trim();
+  if (!text || busy || !session || session.done) return;
+  abortRec();
+  if (!isVoice) { t.value = ""; autoGrow(); }
+  updateSend();
+  $("#hintBox").classList.remove("show");
+  if (session.type === "ai") handleAI(text, !!isVoice); else handleScenario(text, !!isVoice);
+}
+
+const REPEAT_RE = /\b(repeat|say (it|that) again|pardon|come again|didn'?t (get|catch|understand|hear)|don'?t understand|slower|slowly|one more time)\b/i;
+const IDK_RE = /^\s*(i\s*(do ?n[o']?t|dunno) know|no idea|i'?m not sure|idk|help|hint|hmm+|um+|uh+)\s*[.!?]*\s*$/i;
+const MEAN_RE = /what (?:does|do|is|'s) ["'«]?(.+?)["'»]? mean\b|what is ["'«]?(.+?)["'»]?\s*\?*$/i;
+const ANDYOU_RE = /\b(and you|what about you|how about you|and yourself|what do you think|do you like it|have you)\b\s*\??\s*$|\b(and you|what about you|how about you)\s*\?/i;
+
+function handleScenario(text, isVoice){
+  pushMsg({k:"user", x: isVoice ? "🎤 Голосовой ответ" : text});
+  const step = curSteps()[session.step];
+  // Russian text
+  if (/[а-яё]/i.test(text) && !/[a-z]{3,}/i.test(text)) {
+    pushMsg({k:"sys", x:"Попробуй сказать это по-английски 🙂 Вот идеи:"}); showHints(); saveActive(); return;
+  }
+  // repeat request
+  if (REPEAT_RE.test(text) && wordsOf(text).length <= 8) {
+    pushMsg({k:"sys", x:"Повторяю медленнее 🐢"});
+    TTS.speak(session.lastBot || step.b, {slow:true});
+    botSay(session.lastBot || step.b, 400).then(saveActive); return;
+  }
+  // meaning question
+  const mm = text.match(MEAN_RE);
+  if (mm) {
+    const q = mm[1] || mm[2]; const i = findDictEntry(q || "");
+    if (i >= 0) { pushMsg({k:"sys", x:"«" + DICT[i].en + "» — " + DICT[i].ru + ". Пример: " + DICT[i].ex}); showWordSheet(i); saveActive(); return; }
+  }
+  // stuck
+  if (IDK_RE.test(text)) {
+    pushMsg({k:"sys", x:"Ничего страшного! Выбери вариант ниже или скажи по-своему 👇"}); showHints(); saveActive(); return;
+  }
+  // feedback
+  const a = analyze(text, session.lvl, step.h);
+  const pts = scoreFor(a, session.lvl);
+  session.score += pts; session.errors += a.errors; session.replies++; session.words += a.wc;
+  a.used.forEach(i => { if (!session.used.includes(i)) session.used.push(i); });
+  S.xp += pts; S.stats.replies++; S.stats.errors += a.errors; S.stats.phrases += a.used.length; markDay(); updateHeader();
+  if (S.settings.feedback) pushMsg({k:"fb", d:{native:a.native, changed:a.changed, items:a.items, alt:a.alt, pts}});
+  // reaction
+  let reaction = step.d || "";
+  if (step.r) for (const [re, out] of step.r) {
+    const m = text.match(re);
+    if (m) { reaction = out.replace("{1}", m[1] ? titleCase(m[1].toLowerCase()) : ""); break; }
+  }
+  if (ANDYOU_RE.test(text)) reaction = (reaction ? reaction + " " : "") + (step.y || scen(session.sid).you);
+  session.step++;
+  updateChatHeader();
+  busy = true; updateSend();
+  const steps = curSteps();
+  const finish = session.step >= steps.length;
+  const line = (reaction ? reaction + " " : "") + (finish ? scen(session.sid).levels[session.lvl].end : steps[session.step].b);
+  botSay(line).then(() => {
+    busy = false; updateSend();
+    if (finish) finishScenario(); else saveActive();
+  });
+}
+
+function finishScenario(){
+  session.done = true;
+  const key = session.sid + "_" + session.lvl;
+  const bonus = session.lvl === "hard" ? 40 : 25;
+  S.xp += bonus; session.score += bonus;
+  const d = S.done[key] || {count:0, best:0};
+  d.count++; d.best = Math.max(d.best, session.score); d.last = Date.now();
+  S.done[key] = d;
+  S.stats.sessions++;
+  S.history.unshift({id:session.sid, lvl:session.lvl, score:session.score, errors:session.errors, date:Date.now()});
+  S.history = S.history.slice(0, 30);
+  S.active = null; save(); updateHeader();
+  const sc = scen(session.sid);
+  setTimeout(() => {
+    pushMsg({k:"sum", d:{xp:session.score, title:sc.title + " · " + lvlLabel(session.lvl) + " · бонус +" + bonus, replies:session.replies, errors:session.errors, phrases:session.used.length, words:session.words, lvl:session.lvl}});
+  }, 500);
+}
+
+/* ----- hints ----- */
+function currentHints(){
+  if (!session) return [];
+  if (session.type === "ai") return session.ai.hints && session.ai.hints.length ? session.ai.hints :
+    ["That's a good question. Let me think…","To be honest, I've never thought about it.","Could you tell me more about that?"];
+  const st = curSteps()[session.step]; return st ? st.h : [];
+}
+function showHints(){
+  const hb = $("#hintBox"); const hs = currentHints();
+  if (!hs.length) { hb.classList.remove("show"); return; }
+  hb.innerHTML = hs.map(h => '<button class="hint" data-hint="' + esc(h) + '"><span>' + highlight(h) + '</span><span class="say" data-say="' + esc(h) + '">🔊</span></button>').join("");
+  hb.classList.add("show"); scrollDown();
+}
+
+/* =========================================================
+   AI MODE (optional: OpenAI / Gemini)
+   ========================================================= */
+const AI_DEFAULT_MODEL = {openai:"gpt-5.4-mini", gemini:"gemini-flash-latest"};
+function aiReady(){ return !!(S.settings.apiKey && S.settings.apiKey.trim()); }
+function aiModel(){ return (S.settings.model || "").trim() || AI_DEFAULT_MODEL[S.settings.provider] || AI_DEFAULT_MODEL.openai; }
+function aiSystem(lvl, topic){
+  return "You are a friendly, witty English conversation partner for a Russian-speaking learner. " +
+    (lvl === "hard"
+      ? "Level B2-C1: speak naturally, use idioms, phrasal verbs and conversational fillers, 2-3 sentences per reply."
+      : "Level A2-B1: use short, simple sentences and common words, at most 2 sentences per reply.") +
+    " Topic: " + (topic || "free conversation; propose a fun, specific topic") + ". " +
+    "Always keep the conversation going and end with a question. Stay in character, never lecture. " +
+    "Reply ONLY with a JSON object: {\"reply\": \"your next line in English\", \"native\": \"the learner's last message rewritten the way a native speaker would naturally say it, same meaning\", " +
+    "\"explanation_ru\": \"a short explanation in Russian of noticeable mistakes, empty string if there are none\", \"hints\": [\"2-3 short example answers the learner could give to your reply\"]}. " +
+    "If the learner's message is START, greet them, start the topic, and leave native and explanation_ru empty.";
+}
+function parseJSONLoose(t){
+  t = String(t || "").replace(/^```(?:json)?\s*/i, "").replace(/```\s*$/,"").trim();
+  try { return JSON.parse(t); } catch(e) {}
+  const a = t.indexOf("{"), b = t.lastIndexOf("}");
+  if (a >= 0 && b > a) { try { return JSON.parse(t.slice(a, b+1)); } catch(e) {} }
+  return {reply: t};
+}
+async function callAI(system, history){
+  if (!navigator.onLine) throw Object.assign(new Error("offline"), {code:"offline"});
+  const key = S.settings.apiKey.trim(), model = aiModel();
+  const ctrl = new AbortController(); const to = setTimeout(() => ctrl.abort(), 30000);
+  try{
+    let res, j, text;
+    if (S.settings.provider === "gemini") {
+      res = await fetch("https://generativelanguage.googleapis.com/v1beta/models/" + encodeURIComponent(model) + ":generateContent", {
+        method:"POST", signal:ctrl.signal,
+        headers:{"Content-Type":"application/json", "x-goog-api-key":key},
+        body:JSON.stringify({
+          systemInstruction:{parts:[{text:system}]},
+          contents:history.map(m => ({role: m.role === "assistant" ? "model" : "user", parts:[{text:m.content}]})),
+          generationConfig:{responseMimeType:"application/json"}
+        })
+      });
+      j = await res.json().catch(() => ({}));
+      if (!res.ok) throw Object.assign(new Error((j.error && j.error.message) || ("HTTP " + res.status)), {code:res.status});
+      text = (((j.candidates || [])[0] || {}).content || {}).parts ? j.candidates[0].content.parts.map(p => p.text || "").join("") : "";
+    } else {
+      res = await fetch("https://api.openai.com/v1/chat/completions", {
+        method:"POST", signal:ctrl.signal,
+        headers:{"Content-Type":"application/json", "Authorization":"Bearer " + key},
+        body:JSON.stringify({model, messages:[{role:"system", content:system}].concat(history), response_format:{type:"json_object"}})
+      });
+      j = await res.json().catch(() => ({}));
+      if (!res.ok) throw Object.assign(new Error((j.error && j.error.message) || ("HTTP " + res.status)), {code:res.status});
+      text = j.choices && j.choices[0] && j.choices[0].message ? j.choices[0].message.content : "";
+    }
+    if (!text) throw new Error("Пустой ответ модели");
+    return parseJSONLoose(text);
+  } finally { clearTimeout(to); }
+}
+function aiErrorText(e){
+  if (e.code === "offline") return "Нет сети — ИИ недоступен. Ответ разобран офлайн.";
+  if (e.name === "AbortError") return "ИИ долго не отвечает. Ответ разобран офлайн.";
+  if (e.code === 401 || e.code === 403) return "Ключ не подошёл (" + e.code + "). Проверь его в Настройках.";
+  if (e.code === 429) return "Лимит запросов или баланс API исчерпан (429).";
+  if (e.code === 404) return "Модель не найдена. Проверь название модели в Настройках.";
+  return "Ошибка ИИ: " + String(e.message || e).slice(0, 120);
+}
+function startAI(lvl, topic){
+  session = {type:"ai", lvl, msgs:[], score:0, errors:0, replies:0, used:[], words:0, done:false, started:Date.now(), ai:{topic, history:[], hints:[]}};
+  S.active = null; save();
+  $("#msgs").innerHTML = ""; openChat(); updateChatHeader();
+  pushMsg({k:"sys", x:"Свободный диалог с ИИ (" + (S.settings.provider === "gemini" ? "Gemini" : "OpenAI") + ", " + aiModel() + "). Говори о чём угодно!"});
+  aiTurn("START");
+}
+async function aiTurn(userText){
+  busy = true; updateSend(); showTyping();
+  const sys = aiSystem(session.lvl, session.ai.topic);
+  const hist = session.ai.history.slice(-16).concat([{role:"user", content:userText}]);
+  try{
+    const r = await callAI(sys, hist);
+    hideTyping();
+    session.ai.history.push({role:"user", content:userText});
+    const reply = String(r.reply || "Sorry, could you say that again?");
+    session.ai.history.push({role:"assistant", content:reply});
+    session.ai.hints = Array.isArray(r.hints) ? r.hints.filter(Boolean).slice(0, 3).map(String) : [];
+    return {ok:true, r, reply};
+  }catch(e){
+    hideTyping();
+    return {ok:false, err:e};
+  }finally{ busy = false; updateSend(); }
+}
+async function handleAI(text, isVoice){
+  pushMsg({k:"user", x: isVoice ? "🎤 Голосовой ответ" : text});
+  const local = analyze(text, session.lvl, session.ai.hints);
+  const res = await aiTurn(text);
+  if (!session) return;
+  const pts = scoreFor(local, session.lvl);
+  session.score += pts; session.replies++; session.words += local.wc; session.errors += local.errors;
+  local.used.forEach(i => { if (!session.used.includes(i)) session.used.push(i); });
+  S.xp += pts; S.stats.replies++; S.stats.errors += local.errors; S.stats.phrases += local.used.length; markDay(); updateHeader();
+  if (res.ok) {
+    const r = res.r;
+    const native = String(r.native || "").trim();
+    const changed = native && normCmp(native) !== normCmp(text);
+    if (S.settings.feedback) pushMsg({k:"fb", d:{native: changed ? native : local.native, changed: changed || local.changed,
+      expl: String(r.explanation_ru || "").trim(), items: changed ? local.items.filter(i => i.t === "t") : local.items, pts}});
+    pushMsg({k:"bot", x:res.reply}); session.lastBot = res.reply;
+    if (S.settings.autoSpeak) TTS.speak(res.reply);
+  } else {
+    toast(aiErrorText(res.err), 5000);
+    if (S.settings.feedback) pushMsg({k:"fb", d:{native:local.native, changed:local.changed, items:local.items, alt:local.alt, pts}});
+    const fallback = pick(["Sorry, I lost my connection for a second. Could you tell me a bit more about that?",
+      "Hmm, my connection dropped. Anyway, what else can you tell me about it?",
+      "Oops, I didn't catch that because of the connection. Why do you think so?"]);
+    pushMsg({k:"bot", x:fallback}); session.lastBot = fallback;
+    if (S.settings.autoSpeak) TTS.speak(fallback);
+  }
+  updateChatHeader(); saveActive();
+}
+
+/* =========================================================
+   VIEWS
+   ========================================================= */
+
+function showView(v){
+  curView = v;
+  $$(".view").forEach(x => x.classList.toggle("active", x.id === "v-" + v));
+  $$("nav.tabs button").forEach(b => b.classList.toggle("active", b.dataset.v === v));
+  $("#main").scrollTop = 0;
+  if (v === "home") renderHome(); else if (v === "dict") renderDict(); else if (v === "prog") renderProgress(); else if (v === "set") renderSettings();
+}
+
+function renderHome(){
+  const li = levelInfo(S.xp); const recHard = li.idx >= 3;
+  let rb = "";
+  if (S.active) {
+    const a = S.active;
+    const name = a.type === "ai" ? "🤖 Свободный диалог" : (scen(a.sid).emo + " " + scen(a.sid).title);
+    rb = '<div class="card resume"><div style="flex:1"><b>Продолжить</b><div class="sub" style="margin:2px 0 0">' + esc(name) + " · " + esc(lvlLabel(a.lvl)) + '</div></div>' +
+      '<button class="btn primary small" data-act="resume">▶</button><button class="btn small" data-act="dropResume">✕</button></div>';
+  }
+  $("#resumeBox").innerHTML = rb;
+  $("#scenList").innerHTML = SCENARIOS.map(sc => {
+    const de = S.done[sc.id + "_easy"], dh = S.done[sc.id + "_hard"];
+    return '<div class="card scen"><div class="emo" style="background:' + sc.color + '">' + sc.emo + '</div><div style="flex:1;min-width:0">' +
+      '<div class="t">' + esc(sc.title) + '</div><div class="d">' + esc(sc.desc) + '</div><div class="lvlbtns">' +
+      '<button class="btn small ' + (!recHard ? "primary" : "") + '" data-start="' + sc.id + '" data-lvl="easy">😌 Комфортно' + (de ? ' <span class="done">✓' + (de.count > 1 ? "×" + de.count : "") + '</span>' : "") + '</button>' +
+      '<button class="btn small ' + (recHard ? "primary" : "") + '" data-start="' + sc.id + '" data-lvl="hard">🔥 Челлендж' + (dh ? ' <span class="done">✓' + (dh.count > 1 ? "×" + dh.count : "") + '</span>' : "") + '</button>' +
+      '</div></div></div>';
+  }).join("");
+  const ai = $("#aiCard");
+  if (aiReady()) {
+    ai.innerHTML = '<div class="sub" style="margin:0">Тема (необязательно) — ИИ подстроится под твой уровень и будет разбирать каждую фразу.</div>' +
+      '<input class="aiTopic" id="aiTopic" placeholder="Например: путешествия, игры, будущая профессия" maxlength="120">' +
+      '<div class="lvlbtns"><button class="btn small" data-ai="easy">😌 Комфортно</button><button class="btn small cyan" data-ai="hard">🔥 Челлендж</button></div>' +
+      '<div class="note" style="margin-top:10px">Нужен интернет. Без сети диалог продолжится, а ответы разберутся офлайн.</div>';
+  } else {
+    ai.innerHTML = '<div class="sub" style="margin:0 0 10px">Добавь API-ключ OpenAI или Gemini — и сможешь говорить с ИИ на любую тему. Без ключа всё остальное работает полностью офлайн.</div>' +
+      '<button class="btn block" data-go="set">⚙️ Открыть настройки</button>';
+  }
+}
+
+let dictMode = "mine", dictQuery = "", cardIdx = 0, cardFlip = false, cardDeck = [];
+function wordRow(e, i, mine){
+  const added = inMyWords(e.en);
+  return '<div class="word' + (mine && e.learned ? " learned" : "") + '"><div class="w"><div class="en">' + esc(e.en) + (mine && e.learned ? " ✓" : "") + '</div><div class="ru">' + esc(e.ru) + '</div>' +
+    (e.ex ? '<div class="ex">' + esc(e.ex) + '</div>' : "") + '</div>' +
+    '<button class="ib" data-say="' + esc(e.en) + '" aria-label="Послушать">🔊</button>' +
+    (mine
+      ? '<button class="ib" data-learn="' + i + '" aria-label="Выучено">' + (e.learned ? "↺" : "✓") + '</button><button class="ib" data-del="' + i + '" aria-label="Удалить">🗑</button>'
+      : '<button class="ib" data-add="' + i + '" aria-label="Добавить" ' + (added ? 'disabled style="opacity:.5"' : "") + '>' + (added ? "✓" : "＋") + '</button>') +
+    '</div>';
+}
+function renderDict(){
+  $$("#dictSeg button").forEach(b => b.classList.toggle("active", b.dataset.m === dictMode));
+  const body = $("#dictBody");
+  if (dictMode === "mine") {
+    if (!S.words.length) { body.innerHTML = '<div class="empty">📭<br>Пока пусто. Нажимай на <span class="hl">подчёркнутые фразы</span> в диалогах или добавляй из справочника.</div>'; return; }
+    const learned = S.words.filter(w => w.learned).length;
+    body.innerHTML = '<p class="sub">' + S.words.length + " фраз · выучено " + learned + "</p>" + S.words.map((w, i) => wordRow(w, i, true)).join("");
+  } else if (dictMode === "all") {
+    const q = dictQuery.toLowerCase();
+    const list = DICT.map((e, i) => ({e, i})).filter(x => !q || x.e.en.toLowerCase().includes(q) || x.e.ru.toLowerCase().includes(q));
+    const cats = [...new Set(DICT.map(e => e.c))];
+    let h = '<input class="search" id="dictSearch" placeholder="Поиск по-английски или по-русски" value="' + esc(dictQuery) + '">';
+    cats.forEach(c => {
+      const items = list.filter(x => x.e.c === c); if (!items.length) return;
+      h += '<div class="cat">' + esc(c) + " · " + items.length + "</div>" + items.map(x => wordRow(x.e, x.i, false)).join("");
+    });
+    if (!list.length) h += '<div class="empty">Ничего не найдено</div>';
+    body.innerHTML = h;
+    const inp = $("#dictSearch");
+    inp.oninput = () => { dictQuery = inp.value; const pos = inp.selectionStart; renderDict(); const n = $("#dictSearch"); n.focus(); try{ n.setSelectionRange(pos, pos); }catch(e){} };
+  } else {
+    if (!cardDeck.length) buildDeck();
+    if (!cardDeck.length) { body.innerHTML = '<div class="empty">Нет карточек</div>'; return; }
+    const c = cardDeck[cardIdx % cardDeck.length];
+    body.innerHTML = '<p class="sub">' + (S.words.filter(w=>!w.learned).length ? "Карточки из «Моего словаря»" : "Карточки из справочника (добавь свои слова — будут они)") + " · " + (cardIdx % cardDeck.length + 1) + "/" + cardDeck.length + '</p>' +
+      '<div class="card flash" id="flash"><div class="f1">' + esc(c.en) + '</div>' +
+      (cardFlip ? '<div class="f2">' + esc(c.ru) + '</div><div class="f3">' + esc(c.ex || "") + '</div>' : '<div class="f3">нажми, чтобы перевернуть</div>') + '</div>' +
+      '<div class="row"><button class="btn" style="flex:1" data-say="' + esc(c.en) + '">🔊</button>' +
+      '<button class="btn danger" style="flex:2" data-card="again">Ещё раз</button><button class="btn lime" style="flex:2" data-card="know">Знаю ✓</button></div>';
+    $("#flash").onclick = () => { cardFlip = !cardFlip; renderDict(); };
+  }
+}
+function buildDeck(){
+  const mine = S.words.filter(w => !w.learned);
+  cardDeck = (mine.length ? mine : DICT.slice()).map(x => ({en:x.en, ru:x.ru, ex:x.ex}));
+  for (let i = cardDeck.length - 1; i > 0; i--) { const j = Math.floor(Math.random() * (i + 1)); [cardDeck[i], cardDeck[j]] = [cardDeck[j], cardDeck[i]]; }
+  cardIdx = 0; cardFlip = false;
+}
+
+function renderProgress(){
+  const li = levelInfo(S.xp);
+  const doneCount = Object.keys(S.done).length;
+  let h = '<div class="card lvlcard"><div class="lvlrow"><div><div class="sub" style="margin:0">Твой уровень</div><b>' + li.name + '</b></div><div style="text-align:right"><b style="font-size:22px">' + S.xp + '</b><div class="sub" style="margin:0">XP</div></div></div>' +
+    '<div class="xpbar"><i style="width:' + li.pct + '%"></i></div>' +
+    '<div class="sub" style="margin:0 0 8px">' + (li.next ? "До " + li.next + ": " + li.need + " XP" : "Максимальный уровень! 🎉") + '</div>' +
+    '<div class="ladder">' + LEVELS.map((l, i) => '<span class="' + (i <= li.idx ? "on" : "") + '">' + l[0] + "</span>").join("") + '</div></div>';
+  h += '<div class="grid2" style="margin-bottom:12px">' +
+    '<div class="stat"><b>🔥 ' + streak() + '</b><span>дней подряд</span></div>' +
+    '<div class="stat"><b>' + doneCount + '/10</b><span>сценариев пройдено</span></div>' +
+    '<div class="stat"><b>' + S.stats.replies + '</b><span>ответов</span></div>' +
+    '<div class="stat"><b>' + S.words.length + '</b><span>слов в словаре</span></div>' +
+    '<div class="stat"><b>' + S.stats.errors + '</b><span>ошибок разобрано</span></div>' +
+    '<div class="stat"><b>' + S.stats.phrases + '</b><span>живых фраз</span></div></div>';
+  h += '<div class="card"><b>Сценарии</b>' + SCENARIOS.map(sc => {
+    const e = S.done[sc.id + "_easy"], d = S.done[sc.id + "_hard"];
+    return '<div class="srow"><span style="font-size:22px">' + sc.emo + '</span><span class="n">' + esc(sc.title) + '</span>' +
+      '<span class="chip ' + (e ? "ok" : "") + '">A2–B1' + (e ? " ✓ " + e.best : "") + '</span><span class="chip ' + (d ? "ok" : "") + '">B2+' + (d ? " ✓ " + d.best : "") + '</span></div>';
+  }).join("") + '</div>';
+  if (S.history.length) {
+    h += '<div class="card"><b>Последние диалоги</b>' + S.history.slice(0, 8).map(x => {
+      const sc = scen(x.id); const dt = new Date(x.date);
+      return '<div class="srow"><span style="font-size:20px">' + (sc ? sc.emo : "🤖") + '</span><span class="n">' + esc(sc ? sc.title : "ИИ") + '<br><small style="color:var(--muted)">' + dt.toLocaleDateString("ru-RU") + " · " + (x.lvl === "hard" ? "B2+" : "A2–B1") + '</small></span><span class="chip ok">+' + x.score + ' XP</span></div>';
+    }).join("") + '</div>';
+  }
+  h += '<div class="note">💡 Совет: проходи каждый сценарий сначала на «Комфортно», потом на «Челлендж». С уровня B1+ приложение начнёт рекомендовать челлендж.</div>';
+  $("#progBody").innerHTML = h;
+}
+
+function renderSettings(){
+  const st = S.settings;
+  const srOK = !!SR, ttsOK = TTS.ok;
+  const rateBtn = (v, l, s) => '<button data-rate="' + v + '" class="' + (String(st.rate) === String(v) ? "active" : "") + '">' + l + "<small>" + s + "</small></button>";
+  const tg = (k, t, s) => '<label class="toggle"><div class="tx">' + t + "<small>" + s + '</small></div><span class="sw"><input type="checkbox" data-set="' + k + '" ' + (st[k] ? "checked" : "") + "><span></span></span></label>";
+  let h = '<div class="card"><div class="field"><label>Скорость озвучки</label><div class="rates">' +
+    rateBtn("auto", "Авто", "по уровню") + rateBtn(0.8, "0.8×", "A2–B1") + rateBtn(1, "1.0×", "обычная") + rateBtn(1.15, "1.15×", "быстрая") + '</div>' +
+    '<div class="help">«Авто»: 0.8× в режиме «Комфортно» и 1.0× в «Челлендже».</div></div>' +
+    '<div class="field"><label>Голос</label><select id="voiceSel"></select><div class="help" id="voiceHelp"></div>' +
+    '<div style="height:8px"></div><button class="btn small" id="testVoice">🔊 Проверить голос</button></div>' +
+    '<div class="field" style="margin-bottom:0"><label>Акцент распознавания речи</label><select id="accentSel">' +
+    [["en-US","🇺🇸 Американский (en-US)"],["en-GB","🇬🇧 Британский (en-GB)"],["en-AU","🇦🇺 Австралийский (en-AU)"],["en-IN","🇮🇳 Индийский (en-IN)"]].map(a => '<option value="' + a[0] + '" ' + (st.accent === a[0] ? "selected" : "") + ">" + a[1] + "</option>").join("") +
+    '</select></div></div>';
+  h += '<div class="card">' +
+    tg("autoSpeak", "Озвучивать реплики", "Собеседник говорит вслух") +
+    tg("feedback", "Режим «Обратная связь»", "Показывать «Как сказал бы носитель» после ответа") +
+    tg("autoSend", "Автоотправка голоса", "Отправлять сразу после распознавания, без правки") + '</div>';
+  h += '<div class="card"><h3 style="margin-top:0">🤖 ИИ-диалог (необязательно)</h3>' +
+    '<div class="field"><label>Провайдер</label><select id="provSel"><option value="openai" ' + (st.provider === "openai" ? "selected" : "") + '>OpenAI</option><option value="gemini" ' + (st.provider === "gemini" ? "selected" : "") + '>Google Gemini</option></select></div>' +
+    '<div class="field"><label>API-ключ</label><div class="row" style="flex-wrap:nowrap"><input type="password" id="keyInp" autocomplete="off" spellcheck="false" placeholder="' + (st.provider === "gemini" ? "AIza…" : "sk-…") + '" value="' + esc(st.apiKey) + '" style="flex:1"><button class="btn small" id="keyShow" style="min-height:50px">👁</button></div>' +
+    '<div class="help">Ключ хранится только в localStorage этого браузера и отправляется напрямую провайдеру. Не используй приложение с ключом на чужих устройствах.</div></div>' +
+    '<div class="field"><label>Модель</label><input type="text" id="modelInp" spellcheck="false" placeholder="' + AI_DEFAULT_MODEL[st.provider] + '" value="' + esc(st.model) + '">' +
+    '<div class="help">Оставь пустым для модели по умолчанию (' + AI_DEFAULT_MODEL[st.provider] + '). Если провайдер переименовал модели — впиши актуальное название.</div></div>' +
+    '<div class="row"><button class="btn primary" id="aiSave">Сохранить</button><button class="btn" id="aiTest">Проверить</button>' + (st.apiKey ? '<button class="btn danger" id="aiClear">Удалить ключ</button>' : "") + '</div></div>';
+  h += '<div class="card"><h3 style="margin-top:0">🩺 Состояние</h3>' +
+    '<div class="srow"><span class="n">Распознавание речи</span><span class="chip ' + (srOK ? "ok" : "") + '">' + (srOK ? "есть" : "нет — используй клавиатуру") + '</span></div>' +
+    '<div class="srow"><span class="n">Озвучка</span><span class="chip ' + (ttsOK ? "ok" : "") + '" id="ttsChip">' + (ttsOK ? TTS.voices.length + " англ. голосов" : "нет") + '</span></div>' +
+    '<div class="srow"><span class="n">Сеть</span><span class="chip ' + (navigator.onLine ? "ok" : "") + '">' + (navigator.onLine ? "онлайн" : "офлайн") + '</span></div></div>';
+  h += '<div class="card"><h3 style="margin-top:0">💾 Данные</h3><div class="row">' +
+    '<button class="btn small" id="expBtn">Экспорт</button><label class="btn small" style="cursor:pointer">Импорт<input type="file" id="impInp" accept=".json,application/json" hidden></label>' +
+    '<button class="btn small danger" id="resetBtn">Сбросить прогресс</button></div></div>' +
+    '<p class="sub" style="text-align:center">Speak Up! · всё хранится локально</p>';
+  $("#setBody").innerHTML = h;
+  renderSettingsVoices();
+  bindSettings();
+}
+function renderSettingsVoices(){
+  const sel = $("#voiceSel"); if (!sel) return;
+  const cur = TTS.voice();
+  if (!TTS.ok) { sel.innerHTML = "<option>Озвучка не поддерживается</option>"; sel.disabled = true; return; }
+  if (!TTS.voices.length) { sel.innerHTML = "<option>Загрузка голосов…</option>"; $("#voiceHelp").textContent = "Если список пуст, в системе нет английских голосов — их можно скачать в настройках телефона (Синтез речи / Spoken Content)."; return; }
+  sel.innerHTML = TTS.voices.map(v => '<option value="' + esc(v.voiceURI) + '" ' + (cur && cur.voiceURI === v.voiceURI ? "selected" : "") + ">" + (v.localService ? "📱 " : "☁️ ") + esc(v.name) + " (" + esc(v.lang) + ")</option>").join("");
+  const loc = TTS.voices.filter(v => v.localService).length;
+  $("#voiceHelp").textContent = "📱 — локальный голос (работает офлайн, " + loc + " шт.), ☁️ — сетевой. По умолчанию выбирается локальный.";
+  const chip = $("#ttsChip"); if (chip) chip.textContent = TTS.voices.length + " англ. голосов";
+}
+function bindSettings(){
+  $$("[data-rate]").forEach(b => b.onclick = () => { S.settings.rate = b.dataset.rate === "auto" ? "auto" : Number(b.dataset.rate); save(); renderSettings(); TTS.speak("This is how fast I will speak.", {rate: TTS.rate("easy")}); });
+  $$("[data-set]").forEach(c => c.onchange = () => { S.settings[c.dataset.set] = c.checked; save(); });
+  const vs = $("#voiceSel"); if (vs) vs.onchange = () => { S.settings.voiceURI = vs.value; save(); TTS.speak("Hi! I'll be your conversation partner."); };
+  $("#testVoice").onclick = () => TTS.speak("Hey there! To be honest, I think you're doing great. Let's keep practicing!");
+  $("#accentSel").onchange = e => { S.settings.accent = e.target.value; save(); };
+  $("#provSel").onchange = e => { S.settings.provider = e.target.value; S.settings.model = ""; save(); renderSettings(); };
+  $("#keyShow").onclick = () => { const k = $("#keyInp"); k.type = k.type === "password" ? "text" : "password"; };
+  $("#aiSave").onclick = () => { S.settings.apiKey = $("#keyInp").value.trim(); S.settings.model = $("#modelInp").value.trim(); saveNow(); toast(S.settings.apiKey ? "Ключ сохранён. ИИ-диалог доступен во вкладке «Диалоги»." : "Ключ не указан."); renderSettings(); };
+  const clr = $("#aiClear"); if (clr) clr.onclick = () => { S.settings.apiKey = ""; saveNow(); toast("Ключ удалён"); renderSettings(); };
+  $("#aiTest").onclick = async () => {
+    S.settings.apiKey = $("#keyInp").value.trim(); S.settings.model = $("#modelInp").value.trim(); saveNow();
+    if (!aiReady()) { toast("Сначала вставь ключ."); return; }
+    const b = $("#aiTest"); b.disabled = true; b.textContent = "Проверяю…";
+    try{ const r = await callAI("Reply ONLY with JSON: {\"reply\": \"OK\"}", [{role:"user", content:"ping"}]); toast("✓ Работает! Модель ответила: " + String(r.reply || "OK").slice(0, 40)); }
+    catch(e){ toast(aiErrorText(e), 6000); }
+    finally{ b.disabled = false; b.textContent = "Проверить"; }
+  };
+  $("#expBtn").onclick = () => { const copy = JSON.parse(JSON.stringify(S)); copy.settings.apiKey = ""; download("speakup-progress-" + today() + ".json", JSON.stringify(copy, null, 1), "application/json"); };
+  $("#impInp").onchange = e => {
+    const f = e.target.files[0]; if (!f) return;
+    const rd = new FileReader();
+    rd.onload = () => { try{ const d = JSON.parse(rd.result); if (typeof d.xp !== "number") throw 0; const key = S.settings.apiKey; localStorage.setItem(STORE_KEY, JSON.stringify(d)); loadState(); if (!S.settings.apiKey) S.settings.apiKey = key; saveNow(); updateHeader(); renderSettings(); toast("Прогресс импортирован ✓"); }catch(err){ toast("Не похоже на файл прогресса Speak Up!"); } };
+    rd.readAsText(f);
+  };
+  $("#resetBtn").onclick = () => {
+    const b = $("#resetBtn");
+    if (b.dataset.confirm !== "1") { b.dataset.confirm = "1"; b.textContent = "Точно сбросить? Нажми ещё раз"; setTimeout(() => { if (b.isConnected) { b.dataset.confirm = ""; b.textContent = "Сбросить прогресс"; } }, 4000); return; }
+    const keep = S.settings; S = JSON.parse(JSON.stringify(DEFAULT_STATE)); S.settings = keep; saveNow(); updateHeader(); renderSettings(); toast("Прогресс сброшен (настройки сохранены)");
+  };
+}
+function download(name, text, type){
+  const a = document.createElement("a");
+  a.href = URL.createObjectURL(new Blob([text], {type})); a.download = name;
+  document.body.appendChild(a); a.click(); setTimeout(() => { URL.revokeObjectURL(a.href); a.remove(); }, 500);
+}
+
+/* =========================================================
+   PWA: manifest, icons, optional service worker
+   ========================================================= */
+const SW_CODE = [
+  "const CACHE = 'speakup-v1';",
+  "self.addEventListener('install', e => { e.waitUntil(caches.open(CACHE).then(c => c.addAll(['./', './index.html']).catch(() => {}))); self.skipWaiting(); });",
+  "self.addEventListener('activate', e => { e.waitUntil(self.clients.claim()); });",
+  "self.addEventListener('fetch', e => {",
+  "  if (e.request.method !== 'GET') return;",
+  "  const u = new URL(e.request.url); if (u.origin !== location.origin) return;",
+  "  e.respondWith(fetch(e.request).then(r => { const cp = r.clone(); caches.open(CACHE).then(c => c.put(e.request, cp)); return r; })",
+  "    .catch(() => caches.match(e.request).then(r => r || caches.match('./index.html') || caches.match('./'))));",
+  "});"
+].join("\n");
+let deferredInstall = null;
+/* PWA install is disabled (caused WebAPK/launcher crashes on some Xiaomi phones). */
+function makeIcon(size){
+  const c = document.createElement("canvas"); c.width = c.height = size; const x = c.getContext("2d");
+  const g = x.createLinearGradient(0, 0, size, size); g.addColorStop(0, "#8b5cf6"); g.addColorStop(1, "#22d3ee");
+  x.fillStyle = "#0f0f1a"; x.fillRect(0, 0, size, size);
+  const r = size * 0.22, p = size * 0.08, w = size - 2 * p;
+  x.fillStyle = g; x.beginPath();
+  x.moveTo(p + r, p); x.arcTo(p + w, p, p + w, p + w, r); x.arcTo(p + w, p + w, p, p + w, r); x.arcTo(p, p + w, p, p, r); x.arcTo(p, p, p + w, p, r); x.closePath(); x.fill();
+  x.fillStyle = "#fff"; x.font = "800 " + Math.round(size * 0.36) + "px -apple-system, Segoe UI, Roboto, sans-serif"; x.textAlign = "center"; x.textBaseline = "middle";
+  x.fillText("En", size / 2, size * 0.47);
+  x.fillStyle = "#a3e635"; x.beginPath(); x.arc(size * 0.72, size * 0.72, size * 0.08, 0, Math.PI * 2); x.fill();
+  return c.toDataURL("image/png");
+}
+function setupPWA(){
+  try{
+    const i192 = makeIcon(192), i512 = makeIcon(512), i180 = makeIcon(180);
+    $("#appleIcon").href = i180; $("#favIcon").href = i192;
+    const start = location.href.split("#")[0];
+    const manifest = {name:"Speak Up! Тренажёр английского", short_name:"Speak Up!", start_url:start, scope:start.replace(/[^/]*$/, ""),
+      display:"standalone", orientation:"portrait", background_color:"#0f0f1a", theme_color:"#0f0f1a",
+      icons:[{src:i192, sizes:"192x192", type:"image/png", purpose:"any maskable"}, {src:i512, sizes:"512x512", type:"image/png", purpose:"any maskable"}]};
+    $("#manifestLink").href = "data:application/manifest+json;charset=utf-8," + encodeURIComponent(JSON.stringify(manifest));
+  }catch(e){}
+  if ("serviceWorker" in navigator && /^https?:$/.test(location.protocol)) {
+    fetch("sw.js", {method:"HEAD", cache:"no-store"}).then(r => { if (r.ok) navigator.serviceWorker.register("sw.js").catch(() => {}); }).catch(() => {});
+  }
+}
+
+/* =========================================================
+   EVENTS & INIT
+   ========================================================= */
+function updateOnline(){
+  $("#offPill").hidden = navigator.onLine;
+}
+window.addEventListener("online", () => { updateOnline(); toast("Сеть снова есть ✓"); });
+window.addEventListener("offline", () => { updateOnline(); toast("Офлайн: сценарии, словарь и прогресс работают. Для голоса используй 🎤 на клавиатуре.", 5000); });
+
+document.addEventListener("click", e => {
+  const t = e.target;
+  const hl = t.closest(".hl[data-i]"); if (hl) { showWordSheet(+hl.dataset.i); return; }
+  const say = t.closest("[data-say]"); if (say) { e.stopPropagation(); TTS.speak(say.dataset.say, {slow: !!say.dataset.slow}); return; }
+  const hint = t.closest("[data-hint]");
+  if (hint) { const tx = $("#txt"); tx.value = hint.dataset.hint; autoGrow(); updateSend(); $("#hintBox").classList.remove("show"); return; }
+  const st = t.closest("[data-start]"); if (st) { TTS.speak(" "); startScenario(st.dataset.start, st.dataset.lvl); return; }
+  const ai = t.closest("[data-ai]"); if (ai) { const tp = $("#aiTopic"); startAI(ai.dataset.ai, tp ? tp.value.trim() : ""); return; }
+  const go = t.closest("[data-go]"); if (go) { showView(go.dataset.go); return; }
+  const act = t.closest("[data-act]");
+  if (act) {
+    const a = act.dataset.act;
+    if (a === "resume") resumeSession();
+    else if (a === "dropResume") { S.active = null; save(); renderHome(); }
+    else if (a === "again" && session) { const s = session; s.type === "scen" ? startScenario(s.sid, s.lvl) : startAI(s.lvl, s.ai.topic); }
+    else if (a === "harder" && session) startScenario(session.sid, "hard");
+    else if (a === "home") closeChat();
+    return;
+  }
+  const add = t.closest("[data-add]"); if (add && !add.disabled) { addWord(DICT[+add.dataset.add]); toast("Добавлено ✓"); renderDict(); return; }
+  const del = t.closest("[data-del]"); if (del) { S.words.splice(+del.dataset.del, 1); S.stats.words = S.words.length; save(); renderDict(); return; }
+  const lrn = t.closest("[data-learn]"); if (lrn) { const w = S.words[+lrn.dataset.learn]; w.learned = !w.learned; save(); renderDict(); return; }
+  const cd = t.closest("[data-card]");
+  if (cd) {
+    const c = cardDeck[cardIdx % cardDeck.length];
+    if (cd.dataset.card === "know") { const w = S.words.find(x => x.en === c.en); if (w) { w.learned = true; save(); } cardIdx++; }
+    else { cardDeck.push(c); cardIdx++; }
+    if (cardIdx >= cardDeck.length) { buildDeck(); toast("Колода пройдена! 🎉 Перемешал заново."); }
+    cardFlip = false; renderDict(); return;
+  }
+});
+$$("nav.tabs button").forEach(b => b.onclick = () => showView(b.dataset.v));
+$$("#dictSeg button").forEach(b => b.onclick = () => { dictMode = b.dataset.m; if (dictMode === "cards") buildDeck(); renderDict(); });
+$("#sheetBg").onclick = closeSheet;
+$("#sheet").addEventListener("click", e => { if (e.target.closest(".grab")) closeSheet(); });
+$("#backBtn").onclick = closeChat;
+$("#muteBtn").onclick = () => { S.settings.autoSpeak = !S.settings.autoSpeak; save(); $("#muteBtn").textContent = S.settings.autoSpeak ? "🔊" : "🔇"; if (!S.settings.autoSpeak) TTS.stop(); toast(S.settings.autoSpeak ? "Озвучка включена" : "Озвучка выключена"); };
+$("#hintBtn").onclick = () => { const hb = $("#hintBox"); if (hb.classList.contains("show")) hb.classList.remove("show"); else showHints(); };
+$("#repeatBtn").onclick = () => { if (session && session.lastBot) TTS.speak(session.lastBot, {slow:true}); };
+$("#send").onclick = () => sendInput();
+const txt = $("#txt");
+txt.addEventListener("input", () => { autoGrow(); updateSend(); });
+txt.addEventListener("keydown", e => { if (e.key === "Enter" && !e.shiftKey && !e.isComposing) { e.preventDefault(); sendInput(); } });
+const mic = $("#mic");
+mic.addEventListener("pointerdown", e => {
+  e.preventDefault();
+  if (REC.active) { stopRec(); REC.pressAt = 0; return; }
+  REC.pressAt = Date.now(); startRec();
+});
+const micUp = () => { if (REC.pressAt && Date.now() - REC.pressAt > 700 && REC.active) stopRec(); REC.pressAt = 0; };
+mic.addEventListener("pointerup", micUp);
+mic.addEventListener("pointercancel", micUp);
+mic.addEventListener("contextmenu", e => e.preventDefault());
+document.addEventListener("keydown", e => { if (e.key === "Escape") closeSheet(); });
+
+loadState();
+if (!SR) { mic.classList.add("kbd"); mic.textContent = "⌨️"; }
+setRecUI(false);
+updateOnline(); updateHeader(); /* setupPWA(); — отключено: сайт открывается как обычная веб-страница */ showView("home");
+if ("serviceWorker" in navigator) { navigator.serviceWorker.getRegistrations().then(rs => rs.forEach(r => r.unregister())).catch(() => {}); }
+</script>
+</body></html>
